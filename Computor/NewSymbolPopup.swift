@@ -13,22 +13,26 @@ import SwiftUI
 typealias SymbolContinuationClosure = ( _ symTag: SymbolTag ) -> Void
 
 
+@Observable
+class NewSymbolState {
+    var charSet = NewSymbolPopup.CharSet.upper
+    var symName = ""
+    var symN = 0
+    var superPt = 0
+    var subPt = 0
+    var symArray: [KeyCode] = []
+    var symAvailable: Bool = false
+}
+
+
 struct NewSymbolPopup: View, KeyPressHandler {
     
     @Environment(CalculatorModel.self) var model
     @Environment(KeyData.self) var keyData
     
-    @State private var charSet = CharSet.upper
-    @State private var symName = ""
-    @State private var symN    = 0
+    @State private var state = NewSymbolState()
     
     // Can be 0 2 or 3, only one can be non-zero
-    @State private var superPt = 0
-    @State private var subPt   = 0
-    
-    @State private var symArray: [KeyCode] = []
-    
-    @State private var symAvailable: Bool = false
     
     // Pre-existing symbol can be provided
     var tag: SymbolTag = SymbolTag.Null
@@ -61,11 +65,12 @@ struct NewSymbolPopup: View, KeyPressHandler {
     
     func keyPress(_ event: KeyEvent ) -> KeyPressResult {
         
-        if symN < Const.Symbol.maxChars {
+        if state.symN < Const.Symbol.maxChars {
             let ch = event.kc.str
-            symName.append(ch)
-            symArray.append( event.kc )
-            symAvailable = isAvailable()
+            state.symName.append(ch)
+            state.symArray.append( event.kc )
+            state.symAvailable = isAvailable()
+            state.symN += 1
         }
         return KeyPressResult.modalPopupContinue
     }
@@ -73,18 +78,22 @@ struct NewSymbolPopup: View, KeyPressHandler {
     
     func reset() {
         // Clear symbol name
-        subPt = 0
-        superPt = 0
-        symN = 0
-        symName = ""
-        symArray = []
-        symAvailable = false
+        state.subPt = 0
+        state.superPt = 0
+        state.symN = 0
+        state.symName = ""
+        state.symArray = []
+        state.symAvailable = false
     }
     
     
     func isAvailable() -> Bool {
         
-        let newTag = SymbolTag( symArray, subPt: subPt, superPt: superPt, mod: modCode )
+        if state.symArray.isEmpty {
+            return false
+        }
+        
+        let newTag = SymbolTag( state.symArray, subPt: state.subPt, superPt: state.superPt, mod: modCode )
         
         if newTag == self.tag {
             // No change - original tag is available
@@ -115,32 +124,32 @@ struct NewSymbolPopup: View, KeyPressHandler {
     
     func getSymbolText() -> String {
         
-        if symN == 0 {
+        if state.symN == 0 {
             // Placeholder text
             return "ƒ{2.0}ç{GrayText}\(dashStr[0])ç{}"
         }
         
-        if symN == 1 || (subPt == 0 && superPt == 0) {
+        if state.symN == 1 || (state.subPt == 0 && state.superPt == 0) {
             // No sub or superscripts
-            return "ƒ{2.0}\(symName)ç{GrayText}\(dashStr[symN])ç{}"
+            return "ƒ{2.0}\(state.symName)ç{GrayText}\(dashStr[state.symN])ç{}"
         }
         
-        let symA = Array(symName)
+        let symA = Array(state.symName)
         
-        if symN == 2 {
-            assert( (subPt*superPt == 0) && (subPt+superPt == 2) )
+        if state.symN == 2 {
+            assert( (state.subPt*state.superPt == 0) && (state.subPt+state.superPt == 2) )
             
-            let op = subPt > 0 ? "_" : "^"
+            let op = state.subPt > 0 ? "_" : "^"
             
-            return "ƒ{2.0}\(symA[0])\(op){\(symA[1])}ç{GrayText}\(op){\(dashStr[symN])}ç{}"
+            return "ƒ{2.0}\(symA[0])\(op){\(symA[1])}ç{GrayText}\(op){\(dashStr[state.symN])}ç{}"
         }
         
         // symN is 4...6
-        assert( (subPt*superPt == 0) && (subPt+superPt >= 2) )
-        assert( symN <= Const.Symbol.maxChars )
+        assert( (state.subPt*state.superPt == 0) && (state.subPt+state.superPt >= 2) )
+        assert( state.symN <= Const.Symbol.maxChars )
         
-        let op = subPt > 0 ? "_" : "^"
-        let pt = subPt + superPt
+        let op = state.subPt > 0 ? "_" : "^"
+        let pt = state.subPt + state.superPt
         
         var str = "\(symA[0])"
         var x = 1
@@ -153,34 +162,34 @@ struct NewSymbolPopup: View, KeyPressHandler {
         
         str += "\(op){"
         
-        while x < symN {
+        while x < state.symN {
             
             str += String(symA[x])
             x += 1
         }
         str += "}"
-        return "ƒ{2.0}\(str)ç{GrayText}\(op){\(dashStr[symN])}ç{}"
+        return "ƒ{2.0}\(str)ç{GrayText}\(op){\(dashStr[state.symN])}ç{}"
     }
     
     var body: some View {
         
-        let symText = (symN == 0 || symAvailable) ? getSymbolText() : "\(getSymbolText()) ƒ{0.8}[Not available]"
+        let symText = (state.symN == 0 || state.symAvailable) ? getSymbolText() : "\(getSymbolText()) ƒ{0.8}[Not available]"
         
         VStack( alignment: .center ) {
             RichText( symText, size: .normal, defaultColor: "BlackText").padding( [.top], 20 )
             
-            KeypadView( padSpec: padList[charSet.rawValue], keyPressHandler: self )
+            KeypadView( padSpec: padList[state.charSet.rawValue], keyPressHandler: self )
                 .padding( [.leading, .trailing, .bottom] )
             
             HStack {
                 Button( "", systemImage: "arrowshape.left.arrowshape.right" ) {
-                    charSet = charSet.nextSet
+                    state.charSet = state.charSet.nextSet
                 }
                 
                 HStack {
                     ForEach ( setList, id: \.self ) { cs in
                         Text( setLabels[cs.rawValue] )
-                            .if ( cs == charSet ) { txt in
+                            .if ( cs == state.charSet ) { txt in
                                 // Add border around selected char set
                                 txt.overlay(
                                     RoundedRectangle( cornerRadius: 5).inset(by: -1).stroke(.blue, lineWidth: 1) )
@@ -198,74 +207,74 @@ struct NewSymbolPopup: View, KeyPressHandler {
                 {
                     Image( systemName: "clear" )
                 }
-                .disabled( symN == 0 )
+                .disabled( state.symN == 0 )
                 
                 // SUBSCRIPT DOWN
                 Button( action: {
-                    if symN >= 2 && subPt == 0 {
+                    if state.symN >= 2 && state.subPt == 0 {
                         
-                        if superPt != 0 {
+                        if state.superPt != 0 {
                             // Return to flat text
-                            superPt = 0
+                            state.superPt = 0
                         }
                         else {
                             // Add subscript point
-                            subPt = symN
+                            state.subPt = state.symN
                         }
-                        symAvailable = isAvailable()
+                        state.symAvailable = isAvailable()
                     }
                 })
                 {
                     Image( systemName: "arrowshape.down" )
                 }
-                .disabled( symN < 2 || subPt > 0 )
+                .disabled( state.symN < 2 || state.subPt > 0 )
                 
                 // SUPERSCRIPT UP
                 Button( action: {
-                    if symN >= 2 && superPt == 0 {
+                    if state.symN >= 2 && state.superPt == 0 {
                         
-                        if subPt != 0 {
+                        if state.subPt != 0 {
                             // Return to flat text
-                            subPt = 0
+                            state.subPt = 0
                         }
                         else {
                             // Add superscript point
-                            superPt = symN
+                            state.superPt = state.symN
                         }
-                        symAvailable = isAvailable()
+                        state.symAvailable = isAvailable()
                     }
                 })
                 {
                     Image( systemName: "arrowshape.up" )
                 }
-                .disabled( symN < 2 || superPt != 0 )
+                .disabled( state.symN < 2 || state.superPt != 0 )
                 
                 // DELETE LEFT
                 Button( action: {
-                    if symN > 0 {
-                        symN -= 1
-                        symName.removeLast()
-                        symArray.removeLast()
+                    if state.symN > 0 {
+                        state.symN -= 1
+                        state.symName.removeLast()
+                        state.symArray.removeLast()
                         
-                        if subPt+superPt > symN {
+                        if state.subPt+state.superPt > state.symN {
                             // BugFix
-                            subPt = 0
-                            superPt = 0
+                            state.subPt = 0
+                            state.superPt = 0
                         }
-                        symAvailable = isAvailable()
+                        state.symAvailable = isAvailable()
                     }
                 })
                 {
                     Image( systemName: "delete.left" )
                 }
-                .disabled( symN == 0 )
+                .disabled( state.symN == 0 )
                 
                 // OK  button, symbol selected
                 Button( action: {
                     
-                    if symN > 0 {
+                    if state.symN > 0 {
                         // Create symbol Tag
-                        let tag = SymbolTag( symArray, subPt: subPt, superPt: superPt, mod: modCode )
+                        let tag = SymbolTag( state.symArray, subPt: state.subPt, superPt: state.superPt, mod: modCode )
                         
                         // Process tag in parent view
                         scc( tag )
@@ -275,7 +284,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
                     Image( systemName: "checkmark.diamond.fill" )
                 }
                 .accentColor( Color.green )
-                .disabled( !symAvailable || (subPt+superPt == 0) && (symName == "F1" || symName == "F2" || symName == "F3" || symName == "F4" || symName == "F5" || symName == "F6") )
+                .disabled( !state.symAvailable || (state.subPt+state.superPt == 0) && (state.symName == "F1" || state.symName == "F2" || state.symName == "F3" || state.symName == "F4" || state.symName == "F5" || state.symName == "F6") )
                 
             }.padding( [.bottom], 20)
         }
@@ -292,24 +301,24 @@ struct NewSymbolPopup: View, KeyPressHandler {
         .onAppear() {
             // Initialize provided tag specs
             let (str, arr, subPt, superPt, _) = tag.getSymSpecs()
-            self.symName = str
-            self.symArray = arr
-            self.subPt = subPt
-            self.superPt = superPt
-            self.symN = str.count
+            self.state.symName = str
+            self.state.symArray = arr
+            self.state.subPt = subPt
+            self.state.superPt = state.superPt
+            self.state.symN = str.count
         }
-        .onChange( of: symName, initial: true ) {
-            symN = symName.count
+        .onChange( of: state.symName, initial: true ) {
+            state.symN = state.symName.count
             
-            if symN == 0 {
+            if state.symN == 0 {
                 // Back to zero chars, first can't be a digit
-                charSet = CharSet.upper
+                state.charSet = NewSymbolPopup.CharSet.upper
             }
             
-            if symN < 2 {
+            if state.symN < 2 {
                 // Reset subscript/superscript points if only one char
-                superPt = 0
-                subPt = 0
+                state.superPt = 0
+                state.subPt = 0
             }
         }
     }
