@@ -17,12 +17,60 @@ typealias SymbolContinuationClosure = ( _ symTag: SymbolTag ) -> Void
 class NewSymbolState {
     var charSet = NewSymbolPopup.CharSet.upper
     var symName = ""
-    var symN = 0
+    
+    // Can be 0 2 or 3, only one can be non-zero
     var superPt = 0
     var subPt = 0
+    
     var symArray: [KeyCode] = []
     var symAvailable: Bool = false
+    
+    // Computed property
+    var symN: Int { symArray.count }
+    
+    func append(_ kc: KeyCode) {
+        guard symN < Const.Symbol.maxChars else { return }
+        symName.append(kc.str)
+        symArray.append(kc)
+    }
+    
+    func deleteLast() {
+        guard symN > 0 else { return }
+        symName.removeLast()
+        symArray.removeLast()
+        if subPt + superPt > symN {
+            subPt = 0
+            superPt = 0
+        }
+    }
+    
+    func toggleSubscript() {
+        guard symN >= 2 && subPt == 0 else { return }
+        if superPt != 0 {
+            superPt = 0
+        } else {
+            subPt = symN
+        }
+    }
+    
+    func toggleSuperscript() {
+        guard symN >= 2 && superPt == 0 else { return }
+        if subPt != 0 {
+            subPt = 0
+        } else {
+            superPt = symN
+        }
+    }
+    
+    func reset() {
+        subPt = 0
+        superPt = 0
+        symName = ""
+        symArray = []
+        symAvailable = false
+    }
 }
+
 
 
 struct NewSymbolPopup: View, KeyPressHandler {
@@ -31,8 +79,6 @@ struct NewSymbolPopup: View, KeyPressHandler {
     @Environment(KeyData.self) var keyData
     
     @State private var state = NewSymbolState()
-    
-    // Can be 0 2 or 3, only one can be non-zero
     
     // Pre-existing symbol can be provided
     var tag: SymbolTag = SymbolTag.Null
@@ -65,25 +111,9 @@ struct NewSymbolPopup: View, KeyPressHandler {
     
     func keyPress(_ event: KeyEvent ) -> KeyPressResult {
         
-        if state.symN < Const.Symbol.maxChars {
-            let ch = event.kc.str
-            state.symName.append(ch)
-            state.symArray.append( event.kc )
-            state.symAvailable = isAvailable()
-            state.symN += 1
-        }
+        state.append(event.kc)
+        state.symAvailable = isAvailable()
         return KeyPressResult.modalPopupContinue
-    }
-    
-    
-    func reset() {
-        // Clear symbol name
-        state.subPt = 0
-        state.superPt = 0
-        state.symN = 0
-        state.symName = ""
-        state.symArray = []
-        state.symAvailable = false
     }
     
     
@@ -202,7 +232,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
                 
                 // CLEAR X
                 Button( action: {
-                    reset()
+                    state.reset()
                 })
                 {
                     Image( systemName: "clear" )
@@ -211,18 +241,8 @@ struct NewSymbolPopup: View, KeyPressHandler {
                 
                 // SUBSCRIPT DOWN
                 Button( action: {
-                    if state.symN >= 2 && state.subPt == 0 {
-                        
-                        if state.superPt != 0 {
-                            // Return to flat text
-                            state.superPt = 0
-                        }
-                        else {
-                            // Add subscript point
-                            state.subPt = state.symN
-                        }
-                        state.symAvailable = isAvailable()
-                    }
+                    state.toggleSubscript()
+                    state.symAvailable = isAvailable()
                 })
                 {
                     Image( systemName: "arrowshape.down" )
@@ -231,6 +251,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
                 
                 // SUPERSCRIPT UP
                 Button( action: {
+                    state.toggleSuperscript()
                     if state.symN >= 2 && state.superPt == 0 {
                         
                         if state.subPt != 0 {
@@ -251,18 +272,8 @@ struct NewSymbolPopup: View, KeyPressHandler {
                 
                 // DELETE LEFT
                 Button( action: {
-                    if state.symN > 0 {
-                        state.symN -= 1
-                        state.symName.removeLast()
-                        state.symArray.removeLast()
-                        
-                        if state.subPt+state.superPt > state.symN {
-                            // BugFix
-                            state.subPt = 0
-                            state.superPt = 0
-                        }
-                        state.symAvailable = isAvailable()
-                    }
+                    state.deleteLast()
+                    state.symAvailable = isAvailable()
                 })
                 {
                     Image( systemName: "delete.left" )
@@ -304,11 +315,9 @@ struct NewSymbolPopup: View, KeyPressHandler {
             self.state.symName = str
             self.state.symArray = arr
             self.state.subPt = subPt
-            self.state.superPt = state.superPt
-            self.state.symN = str.count
+            self.state.superPt = superPt
         }
         .onChange( of: state.symName, initial: true ) {
-            state.symN = state.symName.count
             
             if state.symN == 0 {
                 // Back to zero chars, first can't be a digit
