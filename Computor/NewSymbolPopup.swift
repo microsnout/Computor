@@ -25,8 +25,10 @@ class NewSymbolState {
     var symArray: [KeyCode] = []
     var symAvailable: Bool = false
     
-    // Computed property
+    // Computed properties
     var symN: Int { symArray.count }
+    
+    var isFn: Bool { symN == 2 && superPt+subPt==0 && symArray[0] == KeyCode.F && symArray[1].isDigit }
     
     func append(_ kc: KeyCode) {
         guard symN < Const.Symbol.maxChars else { return }
@@ -68,6 +70,74 @@ class NewSymbolState {
         symName = ""
         symArray = []
         symAvailable = false
+    }
+    
+    
+    let dashStr: [String] = [
+        "------", "-----", "----", "---", "--", "-", ""
+    ]
+    
+    
+    func getSymbolText() -> String {
+        
+        if symN == 0 {
+            // Placeholder text
+            return "ƒ{2.0}ç{GrayText}\(dashStr[0])ç{}"
+        }
+        
+        if symN == 1 || (subPt == 0 && superPt == 0) {
+            // No sub or superscripts
+            return "ƒ{2.0}\(symName)ç{GrayText}\(dashStr[symN])ç{}"
+        }
+        
+        let symA = Array(symName)
+        
+        if symN == 2 {
+            assert( (subPt*superPt == 0) && (subPt+superPt == 2) )
+            
+            let op = subPt > 0 ? "_" : "^"
+            
+            return "ƒ{2.0}\(symA[0])\(op){\(symA[1])}ç{GrayText}\(op){\(dashStr[symN])}ç{}"
+        }
+        
+        // symN is 4...6
+        assert( (subPt*superPt == 0) && (subPt+superPt >= 2) )
+        assert( symN <= Const.Symbol.maxChars )
+        
+        let op = subPt > 0 ? "_" : "^"
+        let pt = subPt + superPt
+        
+        var str = "\(symA[0])"
+        var x = 1
+        
+        while x < pt-1 {
+            
+            str += String(symA[x])
+            x += 1
+        }
+        
+        str += "\(op){"
+        
+        while x < symN {
+            
+            str += String(symA[x])
+            x += 1
+        }
+        str += "}"
+        return "ƒ{2.0}\(str)ç{GrayText}\(op){\(dashStr[symN])}ç{}"
+    }
+    
+    
+    func getDisplayText() -> String {
+        
+        let text = getSymbolText()
+        
+        if symAvailable || symN == 0 {
+            // An empty sym is not available but does not display 'Not Available'
+            return text
+        }
+        
+        return "\(text) ƒ{0.8}[Not available]"
     }
 }
 
@@ -119,7 +189,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
     
     func isAvailable() -> Bool {
         
-        if state.symArray.isEmpty {
+        if state.symArray.isEmpty || state.isFn {
             return false
         }
         
@@ -146,64 +216,9 @@ struct NewSymbolPopup: View, KeyPressHandler {
         return true
     }
     
-    
-    let dashStr: [String] = [
-        "------", "-----", "----", "---", "--", "-", ""
-    ]
-    
-    
-    func getSymbolText() -> String {
-        
-        if state.symN == 0 {
-            // Placeholder text
-            return "ƒ{2.0}ç{GrayText}\(dashStr[0])ç{}"
-        }
-        
-        if state.symN == 1 || (state.subPt == 0 && state.superPt == 0) {
-            // No sub or superscripts
-            return "ƒ{2.0}\(state.symName)ç{GrayText}\(dashStr[state.symN])ç{}"
-        }
-        
-        let symA = Array(state.symName)
-        
-        if state.symN == 2 {
-            assert( (state.subPt*state.superPt == 0) && (state.subPt+state.superPt == 2) )
-            
-            let op = state.subPt > 0 ? "_" : "^"
-            
-            return "ƒ{2.0}\(symA[0])\(op){\(symA[1])}ç{GrayText}\(op){\(dashStr[state.symN])}ç{}"
-        }
-        
-        // symN is 4...6
-        assert( (state.subPt*state.superPt == 0) && (state.subPt+state.superPt >= 2) )
-        assert( state.symN <= Const.Symbol.maxChars )
-        
-        let op = state.subPt > 0 ? "_" : "^"
-        let pt = state.subPt + state.superPt
-        
-        var str = "\(symA[0])"
-        var x = 1
-        
-        while x < pt-1 {
-            
-            str += String(symA[x])
-            x += 1
-        }
-        
-        str += "\(op){"
-        
-        while x < state.symN {
-            
-            str += String(symA[x])
-            x += 1
-        }
-        str += "}"
-        return "ƒ{2.0}\(str)ç{GrayText}\(op){\(dashStr[state.symN])}ç{}"
-    }
-    
     var body: some View {
         
-        let symText = (state.symN == 0 || state.symAvailable) ? getSymbolText() : "\(getSymbolText()) ƒ{0.8}[Not available]"
+        let symText = state.getDisplayText()
         
         VStack( alignment: .center ) {
             RichText( symText, size: .normal, defaultColor: "BlackText").padding( [.top], 20 )
@@ -295,7 +310,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
                     Image( systemName: "checkmark.diamond.fill" )
                 }
                 .accentColor( Color.green )
-                .disabled( !state.symAvailable || (state.subPt+state.superPt == 0) && (state.symName == "F1" || state.symName == "F2" || state.symName == "F3" || state.symName == "F4" || state.symName == "F5" || state.symName == "F6") )
+                .disabled( !state.symAvailable || state.isFn )
                 
             }.padding( [.bottom], 20)
         }
