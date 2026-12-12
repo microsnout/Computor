@@ -41,12 +41,8 @@ struct MacroListView: View {
     @State private var deleteDialog = false
     
     @State private var dialogRec: MacroRec? = nil
-    @State private var modSelSheet: Bool = false
 
     var body: some View {
-        
-        // Symbol for currently selected macro module
-        let modSymStr = model.aux.macroMod.name
         
         VStack {
             AuxHeaderView( theme: Theme.lightYellow ) {
@@ -54,9 +50,7 @@ struct MacroListView: View {
                     Spacer()
                     
                     // Macro List Header Title
-                    Button( action: { modSelSheet = true } ) {
-                        RichText("ç{GrayText}Macro Module:ç{} ƒ{0.9}\(modSymStr)", size: .small, weight: .bold, defaultColor: "ModText" )
-                    }
+                    RichText("Macros", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
                     Spacer()
                     
                     // BUTTON - New macro creation button
@@ -170,14 +164,12 @@ struct MacroListView: View {
                 }
             }
         }
-        .sheet( isPresented: $modSelSheet ) {
-            
-            // Choose a Module to display in Aux
-            ModuleSelectSheet()
-        }
     }
 }
 
+
+
+// **** NOT USED ****
 
 struct ModuleSelectSheet: View {
     
