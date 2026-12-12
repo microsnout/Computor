@@ -36,11 +36,12 @@ class NewSymbolState {
             _originalTag = newValue
             
             // Initialize provided tag specs
-            let (str, arr, sub, sup, _) = _originalTag.getSymSpecs()
+            let (str, arr, sub, sup, mod) = _originalTag.getSymSpecs()
             symName = str
             symArray = arr
             subPt = sub
             superPt = sup
+            modCode = mod
         }
     }
     

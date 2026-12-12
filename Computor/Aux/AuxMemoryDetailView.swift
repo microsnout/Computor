@@ -99,6 +99,9 @@ struct MemoryDetailView: View {
                         if let tag = newRec  {
                             print("Scrolling to \(tag)")
                             model.aux.macroTag = tag
+                            
+                            // This flag will allow disabling edit functions
+                            computedMem = tag.isComputedMemoryTag
                         }
                     }
                     .onChange(of: memRec, initial: true) { _, newMemRec in
@@ -113,34 +116,37 @@ struct MemoryDetailView: View {
                 
                 Spacer()
                 
-                // Detail Edit Controls
+                // Detail Memory Edit Controls
                 HStack( spacing: 25 ) {
                     
                     Button( action: { model.memoryOp( key: .mPlus, tag: mr.symTag ) } ) {
+                        // Memory Plus
                         Text( "M+" )
                     }
                     .disabled(computedMem)
 
                     Button( action: { model.memoryOp( key: .mMinus, tag: mr.symTag ) } ) {
+                        // Memory Minus
                         Text( "M-" )
                     }
                     .disabled(computedMem)
 
                     Button( action: { model.memoryOp( key: .rclMem, tag: mr.symTag ) } ) {
+                        // Recal memory to X
                         Image( systemName: "arrowshape.down" )
                     }
                     
                     Button( action: { model.memoryOp( key: .stoMem, tag: mr.symTag ) } ) {
+                        // Store X to memory
                         Image( systemName: "arrowshape.up" )
                     }
                     .disabled(computedMem)
 
-                    // PENCIL EDIT BUTTON
-                    Button {
-                        renameSheet = true
-                    } label: {
-                        Image( systemName: "square.and.pencil")
+                    Button( action: { renameSheet = true } ) {
+                        // Edit Memory details
+                        Image( systemName: "square.and.pencil" )
                     }
+                    .disabled(computedMem)
                 }
                 .frame( maxWidth: .infinity )
                 .padding( [.bottom], 5 )
