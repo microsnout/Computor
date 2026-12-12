@@ -60,6 +60,9 @@ enum Const {
         
         // Second line indent of Memory, Macro and Plot list views
         static let listItemIndent: CGFloat = 8.0
+        
+        static let popupRadius: CGFloat = 10.0
+        static let popupFrameWidth: CGFloat = 0.0
     }
     
     enum Placeholder {

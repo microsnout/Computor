@@ -23,53 +23,111 @@ class NewSymbolState {
     var subPt = 0
     
     var symArray: [KeyCode] = []
-    var symAvailable: Bool = false
+    
+    // Context needed for availability checks
+    var model: CalculatorModel?
+    var modCode: Int = 0
+    
+    private var _originalTag: SymbolTag = .Null
+    
+    var originalTag: SymbolTag {
+        get { _originalTag }
+        set {
+            _originalTag = newValue
+            
+            // Initialize provided tag specs
+            let (str, arr, sub, sup, _) = _originalTag.getSymSpecs()
+            symName = str
+            symArray = arr
+            subPt = sub
+            superPt = sup
+        }
+    }
     
     // Computed properties
     var symN: Int { symArray.count }
     
+    var currentTag: SymbolTag {
+        SymbolTag(symArray, subPt: subPt, superPt: superPt, mod: modCode)
+    }
+    
+    var isAvailable: Bool {
+        guard symN > 0, let model else { return false }
+        
+        let newTag = currentTag
+        
+        if newTag == _originalTag {
+            // The original unedited tag is always available
+            return true
+        }
+        
+        if modCode == SymbolTag.globalMemMod {
+            // Check if there is already a global memory with this tag
+            return model.getMemory(newTag) == nil
+        }
+        
+        if modCode == SymbolTag.computedMemMod {
+            // This tag is a computed memory, check if there is a macro with this tag
+            return model.getLocalMacro(newTag) == nil
+        }
+        
+        // Default to available
+        return true
+    }
+    
+    // isFn return true if symbol is F0..F9, which are reserverd for function keys
     var isFn: Bool { symN == 2 && superPt+subPt==0 && symArray[0] == KeyCode.F && symArray[1].isDigit }
     
     func append(_ kc: KeyCode) {
+        // Add new symbol char if there is room
         guard symN < Const.Symbol.maxChars else { return }
         symName.append(kc.str)
         symArray.append(kc)
     }
     
     func deleteLast() {
+        // Remove rightmost symbol char if there is one
         guard symN > 0 else { return }
         symName.removeLast()
         symArray.removeLast()
+        
         if subPt + superPt > symN {
+            // We have removed the sub or super scripted char, clear sub and super points
             subPt = 0
             superPt = 0
         }
     }
     
-    func toggleSubscript() {
+    func subscriptDown() {
         guard symN >= 2 && subPt == 0 else { return }
+        
         if superPt != 0 {
+            // Return to No sub or super
             superPt = 0
         } else {
+            // Mark subscript point
             subPt = symN
         }
     }
     
-    func toggleSuperscript() {
+    func superscriptUp() {
         guard symN >= 2 && superPt == 0 else { return }
+        
         if subPt != 0 {
+            // Return to No sub or super
             subPt = 0
         } else {
+            // Mark superscript point
             superPt = symN
         }
     }
     
     func reset() {
+        // Clear symbol editor state
         subPt = 0
         superPt = 0
         symName = ""
         symArray = []
-        symAvailable = false
     }
     
     
@@ -85,22 +143,24 @@ class NewSymbolState {
             return "ƒ{2.0}ç{GrayText}\(dashStr[0])ç{}"
         }
         
-        if symN == 1 || (subPt == 0 && superPt == 0) {
-            // No sub or superscripts
+        if symN == 1 || subPt+superPt == 0 {
+            // Single char or No sub or superscripts
             return "ƒ{2.0}\(symName)ç{GrayText}\(dashStr[symN])ç{}"
         }
         
         let symA = Array(symName)
         
         if symN == 2 {
+            // One of these must be zero
             assert( (subPt*superPt == 0) && (subPt+superPt == 2) )
             
+            // Subscript code is '_', superscript code is '^' for RichText
             let op = subPt > 0 ? "_" : "^"
             
             return "ƒ{2.0}\(symA[0])\(op){\(symA[1])}ç{GrayText}\(op){\(dashStr[symN])}ç{}"
         }
         
-        // symN is 4...6
+        // symN is 3...6
         assert( (subPt*superPt == 0) && (subPt+superPt >= 2) )
         assert( symN <= Const.Symbol.maxChars )
         
@@ -132,11 +192,12 @@ class NewSymbolState {
         
         let text = getSymbolText()
         
-        if symAvailable || symN == 0 {
+        if isAvailable || symN == 0 {
             // An empty sym is not available but does not display 'Not Available'
             return text
         }
         
+        // Mark symbol display as unavailable
         return "\(text) ƒ{0.8}[Not available]"
     }
 }
@@ -150,16 +211,16 @@ struct NewSymbolPopup: View, KeyPressHandler {
     
     @State private var state = NewSymbolState()
     
-    // Pre-existing symbol can be provided
+    // Pre-existing symbol can be provided for editing
     var tag: SymbolTag = SymbolTag.Null
     var modCode: Int   = 0
-    
-    var radius = 10.0
-    var frameWidth = 0.0
     
     var scc: SymbolContinuationClosure
     
     enum CharSet: Int {
+        // All possible symbol characters in 5 groups
+        // uppercase letters, lowercase letters, greek letters, script letters and digits plus special chars
+        
         case upper = 0, lower, greek, script, digit
         
         var nextSet: CharSet {
@@ -181,40 +242,11 @@ struct NewSymbolPopup: View, KeyPressHandler {
     
     func keyPress(_ event: KeyEvent ) -> KeyPressResult {
         
+        // Append new keycode to symbol
         state.append(event.kc)
-        state.symAvailable = isAvailable()
         return KeyPressResult.modalPopupContinue
     }
     
-    
-    func isAvailable() -> Bool {
-        
-        if state.symArray.isEmpty || state.isFn {
-            return false
-        }
-        
-        let newTag = SymbolTag( state.symArray, subPt: state.subPt, superPt: state.superPt, mod: modCode )
-        
-        if newTag == self.tag {
-            // No change - original tag is available
-            return true
-        }
-        
-        if modCode == SymbolTag.globalMemMod {
-            
-            if let _ = model.getMemory(newTag) {
-                // Memory already exists with this tag
-                return false
-            }
-        }
-        else if let _ = model.getLocalMacro(newTag) {
-            // Macro already exists with this tag
-            return false
-        }
-        
-        // Tag is available
-        return true
-    }
     
     var body: some View {
         
@@ -243,74 +275,44 @@ struct NewSymbolPopup: View, KeyPressHandler {
                 }
             }.padding( [.bottom], 12)
             
+            // Symbol Editing Control Buttons
             HStack( spacing: 20 ) {
                 
-                // CLEAR X
-                Button( action: {
-                    state.reset()
-                })
+                // CLEAR
+                Button( action: { state.reset() } )
                 {
                     Image( systemName: "clear" )
                 }
                 .disabled( state.symN == 0 )
                 
                 // SUBSCRIPT DOWN
-                Button( action: {
-                    state.toggleSubscript()
-                    state.symAvailable = isAvailable()
-                })
+                Button( action: { state.subscriptDown() } )
                 {
                     Image( systemName: "arrowshape.down" )
                 }
                 .disabled( state.symN < 2 || state.subPt > 0 )
                 
                 // SUPERSCRIPT UP
-                Button( action: {
-                    state.toggleSuperscript()
-                    if state.symN >= 2 && state.superPt == 0 {
-                        
-                        if state.subPt != 0 {
-                            // Return to flat text
-                            state.subPt = 0
-                        }
-                        else {
-                            // Add superscript point
-                            state.superPt = state.symN
-                        }
-                        state.symAvailable = isAvailable()
-                    }
-                })
+                Button( action: { state.superscriptUp() } )
                 {
                     Image( systemName: "arrowshape.up" )
                 }
                 .disabled( state.symN < 2 || state.superPt != 0 )
                 
                 // DELETE LEFT
-                Button( action: {
-                    state.deleteLast()
-                    state.symAvailable = isAvailable()
-                })
+                Button( action: { state.deleteLast() } )
                 {
                     Image( systemName: "delete.left" )
                 }
                 .disabled( state.symN == 0 )
                 
-                // OK  button, symbol selected
-                Button( action: {
-                    
-                    if state.symN > 0 {
-                        // Create symbol Tag
-                        let tag = SymbolTag( state.symArray, subPt: state.subPt, superPt: state.superPt, mod: modCode )
-                        
-                        // Process tag in parent view
-                        scc( tag )
-                    }
-                })
+                // OK  button, symbol selected. Process tag in parent view
+                Button( action: { scc( state.currentTag ) } )
                 {
                     Image( systemName: "checkmark.diamond.fill" )
                 }
                 .accentColor( Color.green )
-                .disabled( !state.symAvailable || state.isFn )
+                .disabled( !state.isAvailable )
                 
             }.padding( [.bottom], 20)
         }
@@ -319,18 +321,15 @@ struct NewSymbolPopup: View, KeyPressHandler {
         .background() {
             
             Color( "SuperLightGray")
-                .cornerRadius(radius)
-                .border(Color("Frame"), width: frameWidth)
+                .cornerRadius(Const.UI.popupRadius)
+                .border(Color("Frame"), width: Const.UI.popupFrameWidth)
                 .padding( [.leading, .trailing], 20 )
                 .padding( [.top, .bottom], 5 )
         }
         .onAppear() {
-            // Initialize provided tag specs
-            let (str, arr, subPt, superPt, _) = tag.getSymSpecs()
-            self.state.symName = str
-            self.state.symArray = arr
-            self.state.subPt = subPt
-            self.state.superPt = superPt
+            state.model = model
+            state.originalTag = tag
+            state.modCode = modCode
         }
         .onChange( of: state.symName, initial: true ) {
             
