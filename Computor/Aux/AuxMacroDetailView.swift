@@ -252,8 +252,6 @@ struct MacroDetailRightPanel: View {
     
     @Environment(CalculatorModel.self) private var model
 
-    @State private var symbolSheet = false
-    
     @State private var confirmRec = false
     
     @Binding var refreshView: Bool
@@ -337,9 +335,6 @@ struct MacroDetailRightPanel: View {
                     RichText("ç{GrayText}Symbol:", size: .small, weight: .regular).padding( [.trailing], 5 )
                     RichText( symName, size: .small, weight: .bold )
                     Spacer()
-                }.onTapGesture {
-                    // TODO: Consider eliminating this symbol sheet
-                    symbolSheet = true
                 }
                 
                 // CAPTION
@@ -435,20 +430,6 @@ struct MacroDetailRightPanel: View {
         }
         .id(refreshView)
         .padding( [.leading], 10)
-        
-        // Symbol Change Symbol
-        .sheet( isPresented: $symbolSheet ) {
-            
-            VStack {
-                NewSymbolPopup( tag: symTag ) { tag in
-                    model.changeMacroSymbol(old: symTag, new: tag)
-                    symbolSheet = false
-                    refreshView.toggle()
-                }
-            }
-            .presentationDetents([.fraction(0.9)])
-            .presentationBackground( Color("ControlBack") )
-        }
         
         .confirmationDialog("Confirm Deletion", isPresented: $confirmRec ) {
             
