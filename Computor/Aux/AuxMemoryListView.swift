@@ -117,50 +117,26 @@ struct ItemListMenu: View {
         
         if isEditing {
             
-            Button(action: {
-                withAnimation {
-                    isEditing = false
-                }
-            }) {
+            Button( action: { withAnimation { isEditing = false } }) {
                 RichText( "Done", size: .small, weight: .bold, defaultColor: "BlackText" )
                     .padding( [.trailing], 8 )
             }
         }
         else {
             Menu {
-                Button {
-                    withAnimation {
-                        memorySheet = true
-                    }
-                }
-                label: {
+                Button( action: { withAnimation { memorySheet = true } } ) {
                     Label( "Add New Memory", systemImage: Const.Icon.plus )
                 }
                 
-                Button {
-                    withAnimation {
-                        dividerSheet = true
-                    }
-                }
-                label: {
+                Button( action: { withAnimation { dividerSheet = true } } ) {
                     Label( "Add Divider", systemImage: Const.Icon.listDivider )
                 }
                 
-                Button {
-                    withAnimation {
-                        isEditing = true
-                    }
-                }
-                label: {
+                Button( action:  { withAnimation { isEditing = true } } ) {
                     Label( "Edit Memory List", systemImage: Const.Icon.edit )
                 }
                 
-                Button {
-                    withAnimation {
-                        model.aux.expanded.toggle()
-                    }
-                }
-                label: {
+                Button( action: { withAnimation { model.aux.expanded.toggle() } } ) {
                     Label( model.aux.expanded ? "Collapse Memory List" : "Expand Memory List",
                            systemImage: model.aux.expanded ? Const.Icon.shrink : Const.Icon.expand )
                 }

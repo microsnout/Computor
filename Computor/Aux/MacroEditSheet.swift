@@ -154,9 +154,6 @@ struct MacroEditSheet: View {
                     // Update state variable to display key
                     kcAssigned = kc
                     
-                    // If macroMod is mod0 this will not change the tag
-//                    let remTag = model.db.getRemoteSymbolTag( for: mr.symTag, to: model.aux.macroMod /*from mod0*/ )
-                    
                     model.assignKey( kc, to: mr.symTag )
                 }
             }
