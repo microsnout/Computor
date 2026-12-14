@@ -151,53 +151,6 @@ extension CalculatorModel {
         hapticFeedback.impactOccurred()
     }
     
-    
-    func assignKey( _ kc: KeyCode, to tag: SymbolTag ) {
-        
-        /// ** Assign Key **
-        
-        if let oldKey = kstate.keyMap.keyAssignment(tag) {
-            
-            // This tag is already assinged to a key
-            // Clear that assignment
-            kstate.keyMap.clearKeyAssignment(oldKey)
-        }
-        
-        if let oldTag = kstate.keyMap.tagAssignment(kc) {
-            
-            if tag != oldTag {
-                
-                // Existing assignment for this key
-                // Overwrite with new tag
-                kstate.keyMap.assign(kc, tag: tag )
-            }
-        }
-        else {
-            // New assignment
-            kstate.keyMap.assign(kc, tag: tag )
-        }
-        
-        // Save now - don't wait for app losing focus
-        changed()
-        saveDocument()
-    }
-    
-    
-    func getKeyAssignment( for tag: SymbolTag, in mod: ModuleRec ) -> KeyCode? {
-        
-        /// ** Get Key Assignment **
-        ///     tag is a local symbol in mfc
-        
-        if mod.isModZero {
-            // Search for key with local sym tag
-            return kstate.keyMap.keyAssignment(tag)
-        }
-        
-        // Create a remote tag for symbols in mfc as seen from mod0
-        let remTag = db.getRemoteSymbolTag( for: tag, to: mod )
-        return kstate.keyMap.keyAssignment(remTag)
-    }
-    
 
     func playMacroSeq( _ seq: ArraySlice<MacroOp>, in mod: ModuleRec ) -> (KeyPressResult, Int ) {
 

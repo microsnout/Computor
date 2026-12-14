@@ -138,7 +138,7 @@ struct MacroEditSheet: View {
             SheetCollapsibleView( code: codeSymbol, label: "={Symbol: }\(symName)", drop: $dropCode ) {
                 
                 NewSymbolPopup( tag: mr.symTag ) { newTag in
-                    model.changeMacroSymbol( old: mr.symTag, new: newTag)
+                    model.changeLocalMacroSymbol( old: mr.symTag, new: newTag)
                     symName = newTag.getRichText()
                 }
             }
@@ -155,9 +155,9 @@ struct MacroEditSheet: View {
                     kcAssigned = kc
                     
                     // If macroMod is mod0 this will not change the tag
-                    let remTag = model.db.getRemoteSymbolTag( for: mr.symTag, to: model.aux.macroMod /*from mod0*/ )
+//                    let remTag = model.db.getRemoteSymbolTag( for: mr.symTag, to: model.aux.macroMod /*from mod0*/ )
                     
-                    model.assignKey( kc, to: remTag )
+                    model.assignKey( kc, to: mr.symTag )
                 }
             }
             
@@ -183,7 +183,7 @@ struct MacroEditSheet: View {
         }
         .onSubmit {
             // New Caption Entered
-            model.changeMacroCaption(to: caption, for: mr.symTag, in: model.aux.macroMod)
+            model.changeLocalMacroCaption(to: caption, for: mr.symTag)
         }
         
         // MOVE MACRO SHEET
