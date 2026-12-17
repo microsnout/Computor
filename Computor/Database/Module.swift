@@ -36,7 +36,7 @@ class ItemRec: Codable, Identifiable, Hashable, Equatable, TaggedItem {
         self.caption ?? ""
     }
     
-    func getSecondLineText() -> String {
+    func getSecondLineText( _ model: CalculatorModel ) -> String {
         return ""
     }
     
@@ -95,7 +95,7 @@ class MemoryRec: ItemRec {
     }
     
     
-    override func getSecondLineText() -> String {
+    override func getSecondLineText( _ model: CalculatorModel ) -> String {
         // Display Value of memory below sym and caption
         let (valueStr, _) = tv.renderRichText()
         return valueStr
@@ -142,6 +142,13 @@ class MacroRec: ItemRec {
     
     func getCaption() -> String {
         caption ?? Const.Placeholder.caption
+    }
+    
+    override func getSecondLineText( _ model: CalculatorModel ) -> String {
+        // Display Value of memory below sym and caption
+        let kcKey = model.getKeyAssignment( for: symTag, in: model.aux.macroMod )
+        let key   = kcKey == nil ? "" : "F\(kcKey!.rawValue % 10)"
+        return "ç{GrayText}ƒ{0.9}Key: ç{BlackText}\(key)"
     }
 
     func copy() -> MacroRec {
@@ -192,6 +199,11 @@ class PlotRec: ItemRec {
         caption ?? Const.Placeholder.caption
     }
     
+    override func getSecondLineText( _ model: CalculatorModel ) -> String {
+        let vsSym = vsTag?.getRichText() ?? ""
+        return "ç{GrayText}ƒ{0.9}\u{1d4e7}-Axis: ç{BlackText}\(vsSym)"
+    }
+
     private enum CodingKeys: String, CodingKey {
         case vsTag
     }
@@ -294,6 +306,11 @@ class ModuleFile: DataObjectFile {
     var settings:    ModuleSettingRec
     var auxSettings: AuxSettingRec
     
+    var macroList: [MacroRec] {
+        // Return list of macros- eliminate dividers
+        macroTable.filter { $0.symTag != SymbolTag.Divider }
+    }
+
     private enum CodingKeys: String, CodingKey {
         case groupTable
         case macroTable

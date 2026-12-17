@@ -149,7 +149,7 @@ struct AuxPlotView: View {
             else {
                 // No plot selected, display list
                 // List of all available plots
-                AuxPlotListView()
+                PlotListView()
                     .transition(.asymmetric(insertion: .move(edge: .leading), removal: .move(edge: .trailing)))
             }
         }
@@ -161,164 +161,155 @@ struct AuxPlotView: View {
 }
 
 
-struct AuxPlotListView : View {
+struct PlotListView: View {
     @Environment(CalculatorModel.self) private var model
-
+    
     @State private var deleteDialog = false
     
     @State private var plotEditSheet: Bool = false
-    
+
     @State private var dialogRec: PlotRec? = nil
+    
+    @State var isEditing: Bool = false
 
     
     var body: some View {
-        
+        @Bindable var bindableModel = model
+
         VStack {
             AuxHeaderView( theme: Theme.lightPurple ) {
-                
                 HStack {
                     Spacer()
-                    RichText( "Plot", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                    RichText( "Plots", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
                     Spacer()
-                    
-                    // BUTTON - New memory creation button
-                    Image( systemName: Const.Icon.plus)
-                        .foregroundColor( Color("AuxHeaderText") )
-                        .padding( [.trailing], 5 )
-                        .onTapGesture {
-                            withAnimation {
-                                plotEditSheet = true
-                            }
-                        }
-
-                    // BUTTON - New memory creation button
-                    Image( systemName: model.aux.expanded ? Const.Icon.shrink : Const.Icon.expand )
-                        .foregroundColor( Color("AuxHeaderText") )
-                        .padding( [.trailing], 5 )
-                        .onTapGesture {
-                            withAnimation {
-                                model.aux.expanded.toggle()
-                            }
-                        }
+                    PlotItemListMenu( isEditing: $isEditing )
                 }
             }
             
-            if model.activeModule.plotList.isEmpty {
-                
+            if model.aux.macroMod.plotList.isEmpty {
+                Spacer()
                 VStack {
-                    Spacer()
-                    RichText( "Plot Definitions", size: .large, weight: .bold, defaultColor: "AuxHeaderText" )
-                    Spacer()
+                    // Placeholder for empty macro list
+                    Text("Plot Definitionst")
+                        .foregroundColor(/*@START_MENU_TOKEN@*/.blue/*@END_MENU_TOKEN@*/)
                 }
+                Spacer()
             }
             else {
-                ScrollView {
+                
+                AuxItemList<PlotRec>(  items: $bindableModel.activeFile.plotTable, isEditing: $isEditing, controls: { item,model in [.plot] } ) { cntl, item, model in
                     
-                    LazyVStack {
+                    if let pr = item as? PlotRec {
                         
-                        ForEach ( model.aux.macroMod.plotList ) { pr in
+                        switch cntl {
                             
-                            let sym = pr.symTag.getRichText()
-                            let caption = pr.getCaption()
-                            let vsSym = pr.vsTag?.getRichText() ?? ""
-                            
-                            VStack {
-                                HStack {
-                                    
-                                    VStack( alignment: .leading, spacing: 0 ) {
-                                        
-                                        HStack {
-                                            // Tag Symbol
-                                            RichText(sym, size: .small, weight: .bold, design: .serif, defaultColor: "BlackText" )
-                                            
-                                            // Caption text
-                                            RichText( caption, size: .small, weight: .regular, design: .serif, defaultColor: "UnitText" )
-                                        }
-                                        
-                                        // Second line of row
-                                        RichText( "ƒ{0.9}\u{1d4e7}-Axis: ç{BlackText}\(vsSym)", size: .small, weight: .heavy, design: .serif, defaultColor: "GrayText" ).padding([.leading], 10)
-                                    }
-                                    .padding( [.leading ], 20)
-                                    .frame( height: 30 )
-                                    
-                                    Spacer()
-                                    
-                                    // Button controls at right of rows
-                                    HStack( spacing: 20 ) {
-                                        
-                                        // CHART
-                                        Button( action: {
-                                            withAnimation {
-                                                // Switch to selected plot
-                                                model.aux.plotRec = pr
-                                            }
-                                        } ) {
-                                            Image( systemName: Const.Icon.plot )
-                                        }
-                                        
-                                        // DELETE
-                                        Button( action: {
-                                            deleteDialog = true
-                                            dialogRec = pr
-                                            model.hapticFeedback.impactOccurred()
-                                        } ) {
-                                            Image( systemName: "trash" )
-                                        }
-                                        .confirmationDialog("Confirm Deletion", isPresented: $deleteDialog, presenting: dialogRec) { pr in
-                                            
-                                            Button( role: .destructive, action: {
-                                                // Delete Plot
-                                                model.activeModule.deletePlot( pr.symTag )
-                                                dialogRec = nil
-                                            } ) {
-                                                RichText("Delete \(pr.symTag.getRichText())", size: .small, weight: .bold, defaultColor: "BlackText" )
-                                            }
-
-                                            Button("Cancel", role: .cancel) {
-                                                // User cancelled, do nothing
-                                                dialogRec = nil
-                                            }
-                                        }
-                                        
-                                    }.padding( [.trailing], 20 )
-                                }
-                                .contentShape(Rectangle())
-                                .onTapGesture {
-                                    withAnimation {
-                                        // Switch to selected plot
-                                        model.aux.plotRec = pr
-                                    }
-                                }
+                        case .select, .plot:
+                            withAnimation {
+                                // Switch to selected plot
+                                model.aux.plotRec = pr
                             }
-                            
-                            Divider()
+
+                        case .delete:
+                            deleteDialog = true
+                            dialogRec = pr
+
+                        default:
+                            break
                         }
                     }
-                    .padding( .horizontal, 0)
-                    .padding( [.top], 0 )
+                }
+                .confirmationDialog("Confirm Deletion", isPresented: $deleteDialog, presenting: dialogRec) { pr in
+                    
+                    Button("Delete", role: .destructive) {
+                        model.activeModule.deletePlot( pr.symTag )
+                        dialogRec = nil
+                    }
+                    
+                    Button("Cancel", role: .cancel) {
+                        // User cancelled, do nothing
+                        dialogRec = nil
+                    }
                 }
             }
-
-            
         }
-        // BUTTON - New memory creation button
-        .sheet( isPresented: $plotEditSheet) {
+    }
+}
+
+
+struct PlotItemListMenu: View {
+    @Environment(CalculatorModel.self) private var model
+    
+    @State private var plotEditSheet: Bool = false
+    @State private var dividerSheet: Bool = false
+    
+    @Binding var isEditing: Bool
+    
+    var body: some View {
+        
+        if isEditing {
             
-            // Edit Plot 
-            PlotEditSheet() {  yTag, xTag, caption in
+            Button( action: { withAnimation { isEditing = false } }) {
+                RichText( "Done", size: .small, weight: .bold, defaultColor: "BlackText" )
+                    .padding( [.trailing], 8 )
+            }
+        }
+        else {
+            Menu {
+                Button( action: { withAnimation { withAnimation { plotEditSheet = true } } } ) {
+                    Label( "Create New plot", systemImage: Const.Icon.plus )
+                }
                 
-                if yTag != SymbolTag.Null {
-                    
-                    let pr = PlotRec( symTag: yTag, vsTag: xTag, caption: caption )
-                    model.activeModule.addPlot(pr)
-                    
-                    model.changed()
-                    model.saveDocument()
-                    
-                    print( "Create Plot: \(yTag.getRichText())" )
+                Button( action: { withAnimation { dividerSheet = true } } ) {
+                    Label( "Add Divider", systemImage: Const.Icon.listDivider )
+                }
+                
+                Button( action:  { withAnimation { isEditing = true } } ) {
+                    Label( "Edit Plot List", systemImage: Const.Icon.edit )
+                }
+                
+                Button( action: { withAnimation { model.aux.expanded.toggle() } } ) {
+                    Label( model.aux.expanded ? "Collapse Plot List" : "Expand Plot List",
+                           systemImage: model.aux.expanded ? Const.Icon.shrink : Const.Icon.expand )
                 }
             }
-            .presentationDetents([.fraction(0.9)])
+            label: {
+                Image( systemName: "ellipsis")
+                    .foregroundColor( Color("AuxHeaderText") )
+                    .padding( [.trailing], 10 )
+            }
+            .disabled( false )
+            .sheet( isPresented: $plotEditSheet) {
+                
+                // Edit Plot
+                PlotEditSheet() {  yTag, xTag, caption in
+                    
+                    if yTag != SymbolTag.Null {
+                        
+                        let pr = PlotRec( symTag: yTag, vsTag: xTag, caption: caption )
+                        model.activeModule.addPlot(pr)
+                        
+                        model.changed()
+                        model.saveDocument()
+                        
+                        print( "Create Plot: \(yTag.getRichText())" )
+                    }
+                }
+                .presentationDetents([.fraction(0.9)])
+            }
+            .sheet( isPresented: $dividerSheet ) {
+                
+                ListDividerEditSheet() { newCaption in
+                    
+                    if !newCaption.isEmpty {
+                        
+                        let pr = PlotRec( symTag: SymbolTag.Divider, caption: newCaption )
+                        model.activeModule.addPlot(pr)
+
+                        model.changed()
+                        model.saveDocument()
+                    }
+                }
+            }
         }
     }
 }

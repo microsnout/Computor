@@ -37,44 +37,26 @@ struct AuxMacroView: View {
 
 struct MacroListView: View {
     @Environment(CalculatorModel.self) private var model
-
+    
     @State private var deleteDialog = false
     
     @State private var dialogRec: MacroRec? = nil
+    
+    @State var isEditing: Bool = false
 
     var body: some View {
-        
+        @Bindable var bindableModel = model
+
         VStack {
             AuxHeaderView( theme: Theme.lightYellow ) {
                 HStack {
                     Spacer()
-                    
-                    // Macro List Header Title
-                    RichText("Macros", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                    RichText( "Macros", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
                     Spacer()
-                    
-                    // BUTTON - New macro creation button
-                    Image( systemName: "plus")
-                        .foregroundColor( Color("AuxHeaderText") )
-                        .padding( [.trailing], 5 )
-                        .onTapGesture {
-                            withAnimation {
-                                model.createNewMacro()
-                            }
-                        }
-
-                    // BUTTON - New memory creation button
-                    Image( systemName: model.aux.expanded ? Const.Icon.shrink : Const.Icon.expand )
-                        .foregroundColor( Color("AuxHeaderText") )
-                        .padding( [.trailing], 5 )
-                        .onTapGesture {
-                            withAnimation {
-                                model.aux.expanded.toggle()
-                            }
-                        }
+                    MacroItemListMenu( isEditing: $isEditing )
                 }
             }
-
+            
             if model.aux.macroMod.macroList.isEmpty {
                 Spacer()
                 VStack {
@@ -85,82 +67,42 @@ struct MacroListView: View {
                 Spacer()
             }
             else {
-                ScrollView {
+                
+                AuxItemList<MacroRec>(  items: $bindableModel.activeFile.macroTable, isEditing: $isEditing, controls: macroListControls ) { cntl, item, model in
                     
-                    LazyVStack {
+                    if let mr = item as? MacroRec {
                         
-                        ForEach ( model.aux.macroMod.macroList ) { mr in
+                        switch cntl {
                             
-                            let sym = mr.symTag.getRichText()
-                            let caption = mr.getCaption()
-                            let kcKey = model.getKeyAssignment( for: mr.symTag, in: model.aux.macroMod )
-                            let key   = kcKey == nil ? "" : "F\(kcKey!.rawValue % 10)"
-
-                            VStack {
-                                HStack {
-                                    
-                                    VStack( alignment: .leading, spacing: 0 ) {
-                                        
-                                        HStack {
-                                            // Tag Symbol
-                                            RichText(sym, size: .small, weight: .bold, design: .serif, defaultColor: "BlackText" )
-
-                                            // Caption text
-                                            RichText( caption, size: .small, weight: .regular, design: .serif, defaultColor: "UnitText" )
-                                        }
-                                        
-                                        // Second line of row
-                                        RichText( "ƒ{0.9}Key: ç{BlackText}\(key)", size: .small, weight: .heavy, design: .serif, defaultColor: "GrayText" ).padding([.leading], 10)
-                                    }
-                                    .padding( [.leading ], 20)
-                                    .frame( height: 30 )
-                                    
-                                    Spacer()
-                                    
-                                    // Button controls at right of rows
-                                    HStack( spacing: 20 ) {
-                                        
-                                        // PLAY
-                                        Button( action: { model.macroPlay(mr) } ) {
-                                            Image( systemName: "play" )
-                                        }
-                                        
-                                        // DELETE
-                                        Button( action: {
-                                            deleteDialog = true
-                                            dialogRec = mr
-                                            model.hapticFeedback.impactOccurred()
-                                        } ) {
-                                            Image( systemName: "trash" )
-                                        }
-                                        .confirmationDialog("Confirm Deletion", isPresented: $deleteDialog, presenting: dialogRec) { mr in
-                                            
-                                            Button("Delete", role: .destructive) {
-                                                dialogRec = nil
-                                                model.deleteMacro( mr.symTag, from: model.aux.macroMod)
-                                            }
-                                            
-                                            Button("Cancel", role: .cancel) {
-                                                // User cancelled, do nothing
-                                                dialogRec = nil
-                                            }
-                                        }
-                                        
-                                    }.padding( [.trailing], 20 )
-                                }
-                                .contentShape(Rectangle()) 
-                                .onTapGesture {
-                                    withAnimation {
-                                        model.aux.loadMacro(mr)
-                                    }
-                                }
-                            }
+                        case .select:
+                            // Navigate to selected item
+                           withAnimation {
+                               model.aux.loadMacro(mr)
+                           }
                             
-                            Divider()
+                        case .play:
+                            model.macroPlay(mr)
+                            
+                        case .delete:
+                            deleteDialog = true
+                            dialogRec = mr
+
+                        default:
+                            break
                         }
                     }
-                    .padding( .horizontal, 0)
-                    .padding( [.top], 0 )
+                }
+                .confirmationDialog("Confirm Deletion", isPresented: $deleteDialog, presenting: dialogRec) { mr in
+                    
+                    Button("Delete", role: .destructive) {
+                        dialogRec = nil
+                        model.deleteMacro( mr.symTag, from: model.aux.macroMod)
+                    }
+                    
+                    Button("Cancel", role: .cancel) {
+                        // User cancelled, do nothing
+                        dialogRec = nil
+                    }
                 }
             }
         }
@@ -168,34 +110,67 @@ struct MacroListView: View {
 }
 
 
+func macroListControls( _ item: ItemRec, _ model: CalculatorModel ) -> [ListControl] {
+    
+    return [.play]
+}
 
-// **** NOT USED ****
 
-struct ModuleSelectSheet: View {
-    
-    /// Present a sheet to select from existing Modules
-    
-    @Environment(\.dismiss) var dismiss
-    
+struct MacroItemListMenu: View {
     @Environment(CalculatorModel.self) private var model
-
+    
+    @State private var dividerSheet: Bool = false
+    
+    @Binding var isEditing: Bool
+    
     var body: some View {
         
-        VStack( alignment: .leading ) {
+        if isEditing {
             
-            SheetHeaderText( txt: "Select Module:" )
-            
-            SelectModulePopup( db: model.db ) { mfc in
-                
-                // Set displayed module mfc
-                model.aux.macroMod = mfc
-                dismiss()
+            Button( action: { withAnimation { isEditing = false } }) {
+                RichText( "Done", size: .small, weight: .bold, defaultColor: "BlackText" )
+                    .padding( [.trailing], 8 )
             }
-            
-            Spacer()
         }
-        .padding( [.leading, .trailing], 40 )
-        .presentationBackground( Color.black.opacity(0.7) )
-        .presentationDetents( [.fraction(0.5), .large] )
+        else {
+            Menu {
+                Button( action: { withAnimation { model.createNewMacro() } } ) {
+                    Label( "Create New Macro", systemImage: Const.Icon.plus )
+                }
+                
+                Button( action: { withAnimation { dividerSheet = true } } ) {
+                    Label( "Add Divider", systemImage: Const.Icon.listDivider )
+                }
+                
+                Button( action:  { withAnimation { isEditing = true } } ) {
+                    Label( "Edit Macro List", systemImage: Const.Icon.edit )
+                }
+                
+                Button( action: { withAnimation { model.aux.expanded.toggle() } } ) {
+                    Label( model.aux.expanded ? "Collapse Macro List" : "Expand Macro List",
+                           systemImage: model.aux.expanded ? Const.Icon.shrink : Const.Icon.expand )
+                }
+            }
+            label: {
+                Image( systemName: "ellipsis")
+                    .foregroundColor( Color("AuxHeaderText") )
+                    .padding( [.trailing], 10 )
+            }
+            .disabled( false )
+            .sheet( isPresented: $dividerSheet ) {
+                
+                ListDividerEditSheet() { newCaption in
+                    
+                    if !newCaption.isEmpty {
+                        
+                        let mr = MacroRec( tag: SymbolTag.Divider, caption: newCaption )
+                        model.db.addMacro( mr, to: model.aux.macroMod )
+                        
+                        model.changed()
+                        model.saveDocument()
+                    }
+                }
+            }
+        }
     }
 }

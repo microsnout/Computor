@@ -281,6 +281,7 @@ class CalculatorModel: KeyPressHandler {
     // Currently active calculator document
     var activeModName: String = ""
     var activeModule: ModuleRec = ModuleRec( name: "" )
+    var activeFile: ModuleFile = ModuleFile()
 
     // Pause for confirmation of some functions
     var modalConfirmation = true
@@ -885,6 +886,7 @@ class CalculatorModel: KeyPressHandler {
                     
                     self.activeModName = name
                     self.activeModule  = modRec
+                    self.activeFile = modRec.loadModule()
                     
                     // Setup AuxState
                     

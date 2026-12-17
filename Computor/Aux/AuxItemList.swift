@@ -49,7 +49,7 @@ struct AuxItemList<T>: View where T: ItemRec {
         List {
             ForEach ( items ) { item in
                 
-                let txt = item.getSecondLineText()
+                let txt = item.getSecondLineText(model)
                 
                 // Either a global memory tag or a macro tag for a computed memory
                 let sym = item.getRichSymText()

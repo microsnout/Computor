@@ -53,7 +53,7 @@ struct MemoryListView: View {
                     Spacer()
                     RichText( "Memory", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
                     Spacer()
-                    ItemListMenu( isEditing: $isEditing )
+                    MemoryItemListMenu( isEditing: $isEditing )
                 }
             }
             
@@ -105,7 +105,7 @@ struct MemoryListView: View {
 
 
 
-struct ItemListMenu: View {
+struct MemoryItemListMenu: View {
     @Environment(CalculatorModel.self) private var model
     
     @State private var memorySheet: Bool = false
