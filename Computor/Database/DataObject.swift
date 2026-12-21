@@ -119,7 +119,7 @@ class DataObjectRec<FileT: DataObjectFile>: ObjectRecProtocol {
     }
 
     // DataObject computed properties
-    var filename: String { "\(self.objDirName).\(self.name).\(self.id.uuidString)" }
+    var filename: String { "\(self.objDirName).\(self.name).\(self.id.uuidString).Computor" }
     var objectDirectoryURL: URL { Database.documentDirectoryURL().appendingPathComponent( self.objDirName) }
     
     // CustomStringConvertible
@@ -313,7 +313,7 @@ extension ObjectTable {
         
         let parts = fname.split( separator: ".")
         
-        if parts.count < 3 || parts[1].count > 6 {
+        if parts.count < 4 || parts[1].count > 6 {
             return nil
         }
         
@@ -584,7 +584,7 @@ extension ObjectTable {
         
         // Repair Index if needed
         if mf.name != rec.name || mf.caption != rec.caption {
-            assert(false)
+//            assert(false)
             rec.name = mf.name
             rec.caption = mf.caption
             
@@ -616,7 +616,9 @@ extension ObjectTable {
         }
         
         // Remove this module from the index
-        objTable.removeAll( where: { $0.name == rec.name || $0.id == rec.id })
+        if let idx = objTable.firstIndex(where: { $0.id == rec.id }) {
+            objTable.remove(at: idx)
+        }
         saveTable()
     }
     

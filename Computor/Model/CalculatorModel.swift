@@ -942,7 +942,55 @@ class CalculatorModel: KeyPressHandler {
             resetChanges()
         }
     }
+    
+    
+    func importDocument( from url: URL ) {
 
+        // Required when opening files from outside your app's sandbox (like Mail or Messages)
+        let isSecured = url.startAccessingSecurityScopedResource()
+        
+        defer {
+            if isSecured {
+                url.stopAccessingSecurityScopedResource()
+            }
+        }
+        
+        do {
+            let data = try Data(contentsOf: url)
+            
+            let modFile = try JSONDecoder().decode( ModuleFile.self, from: data)
+            
+            print( "Import: name=\(modFile.name) uuid=\(modFile.id.uuidString)" )
+            
+            if let modRec = db.getModuleFileRec( id: modFile.id ) {
+                
+                // Module exists
+
+            }
+            else {
+                
+                // Unknown module
+                let mod = ModuleRec( id: modFile.id, name: modFile.name, caption: modFile.caption )
+                
+                mod.mfile = modFile
+                
+                db.modTable.objTable.append(mod)
+
+                
+                loadDocument(mod.name)
+            }
+
+            // let decodedDoc = try JSONDecoder().decode(MyDocument.self, from: data)
+            
+            // print("Successfully imported: \(decodedDoc.title)")
+            
+            // Save decodedDoc to your app's storage or update your @Observable state
+        } catch {
+            print("Failed to import JSON: \(error)")
+        }
+    }
+
+    
     // ****************
     
     

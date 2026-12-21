@@ -40,8 +40,6 @@ struct ControlView: View {
 #endif
                 
             }
-            .toolbarBackground( Color("Background"), for: .tabBar)
-            .toolbarBackgroundVisibility(.visible, for: .tabBar)
         }
     }
 }

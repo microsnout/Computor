@@ -26,51 +26,68 @@ struct ModuleView: View {
             VStack {
                 List {
                     
-                    ForEach ( list ) { mfr in
-
-                        let caption =  mfr.isModZero ? "" : (mfr.caption ?? "ç{GrayText}-caption-ç{}")
+                    ForEach(list) { mfr in
+                        let caption = mfr.isModZero ? "" : (mfr.caption ?? "ç{GrayText}-caption-ç{}")
                         
                         HStack {
-                            ZStack( alignment: .leadingFirstTextBaseline ) {
-                                RichText( mfr.name, size: .normal, weight: .bold, design: .monospaced, defaultColor: "BlackText" )
-                                RichText( caption, size: .normal, weight: .thin, design: .serif, defaultColor: "ModText" ).padding( [.leading], 60)
+                            VStack(alignment: .leading, spacing: 4) {
+                                RichText(mfr.name, size: .normal, weight: .bold, design: .monospaced, defaultColor: "BlackText")
+                                if !caption.isEmpty {
+                                    RichText(caption, size: .normal, weight: .thin, design: .serif, defaultColor: "ModText")
+                                }
                             }
                             
                             Spacer()
                             
-                            // LOAD - Calculator Icon to load this document
-                            Button( action: { loadModule(mfr) } ) {
-                                Image( systemName: Const.Icon.document )
+                            Button(action: { loadModule(mfr) }) {
+                                Image(systemName: Const.Icon.document)
                             }
-                            .padding( [.trailing], 10 )
-
-                            // DOT DOT DOT ellipsis menu
-                            ActionMenu( editItem: $editItem, mfr: mfr )
+                            .padding([.trailing], 10)
+                            
+                            ActionMenu(editItem: $editItem, mfr: mfr)
                         }
-                        .deleteDisabled( mfr.isModZero )
+                        .padding(.vertical, 8)
+                        .padding(.horizontal, 12)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(Color("ControlBack"))
+                        )
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
+                        .deleteDisabled(mfr.isModZero)
                     }
                     .onMove { fromOffsets, toOffset in
-                        // Re-arrange macro module list
                         list.move(fromOffsets: fromOffsets, toOffset: toOffset)
+                        model.db.modTable.saveTable()
                     }
-                    .onDelete( perform: deleteItems)
+                    .onDelete(perform: deleteItems)
 
-                    // Add new module button is part of list
-                    Button( action: { addItem = true } ) {
+                }
+                .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
+                
+                .safeAreaInset(edge: .bottom) {
+                    Button(action: { addItem = true }) {
                         HStack {
-                            Image( systemName: "plus.circle" )
-                                .foregroundColor( Color("ModText") )
-                            
-                            RichText( "Add Macro Module", size: .small, weight: .bold, design: .monospaced, defaultColor: "ModText" )
+                            Image(systemName: "plus.circle")
+                                .foregroundColor(Color("ModText"))
+                            RichText("Add Macro Module", size: .small, weight: .bold, design: .monospaced, defaultColor: "ModText")
                             Spacer()
                         }
+                        .padding()
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(Color("ControlBack"))
+                        )
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 8)
                     }
-                    
                 }
-                .listStyle(.grouped)
-                
             }
+            .background(.white)
             .toolbar {
+                
                 ToolbarItem(placement: .principal) {
                     SectionHeaderText( text: "Macro Modules" )
                 }
@@ -81,11 +98,7 @@ struct ModuleView: View {
             }
             .navigationBarTitleDisplayMode(.inline)
         }
-        .padding()
-        .frame( maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color("ControlBack"))
-        .scrollContentBackground(.hidden)
-        
+
         // Add a new macro module
         .sheet( isPresented: $addItem ) {
             
@@ -104,19 +117,6 @@ struct ModuleView: View {
                 model.db.setModuleSymbolandCaption( mfr, newSym: newName, newCaption: newCaption.isEmpty ? nil : newCaption )
             }
         }
-        
-        .onChange( of: list ) { oldList, newList in
-            
-            // Module file index has changed
-            model.db.modTable.saveTable()
-            
-#if DEBUG
-            print("   Wrote index file:")
-            for mfr in newList {
-                print( "   \(mfr.name)")
-            }
-#endif
-        }
     }
     
     
@@ -125,20 +125,14 @@ struct ModuleView: View {
         dismiss()
     }
     
-    
-    func deleteItems( at offsets: IndexSet) {
+    func deleteItems(at offsets: IndexSet) {
+        let itemsToDelete = offsets.map { list[$0] }
         
-        for index in offsets {
-            
-            // Delete the Mod file
-            let mfr = list[index]
-            
+        for mfr in itemsToDelete {
             if mfr == model.aux.macroMod {
-                // Don't want to delete the currently displayed module
                 model.aux.macroMod = model.db.getModZero()
                 model.aux.macroRec = nil
             }
-            
             model.db.deleteModule(mfr)
         }
     }
@@ -152,6 +146,8 @@ struct ActionMenu: View {
     var mfr: ModuleRec
     
     var body: some View {
+        let mfrURL = mfr.objectDirectoryURL.appendingPathComponent( mfr.filename )
+        
         Menu {
             Button {
                 // Open module edit sheet
@@ -161,11 +157,14 @@ struct ActionMenu: View {
                 Label( "Edit symbol and caption", systemImage: "pencil")
             }
             
-            Button {
-                // No implementation yet
-            }
-            label: {
-                Label( "Share module", systemImage: "rectangle.portrait.and.arrow.right")
+            ShareLink(
+                item: mfrURL,
+                preview: SharePreview(
+                    mfr.name,
+                    image: Image("AppIcon")
+                )
+            ) {
+                Label("Share Document", systemImage: "square.and.arrow.up")
             }
         }
         label: {
