@@ -95,21 +95,25 @@ struct HelpView: View {
     
     var body: some View {
         
-        NavigationStack {
-            
-            VStack {
-                HelpPageView( pageFile: "root")
-            }
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    SectionHeaderText( text: "Help" )
+        VStack {
+            ModHeaderView() {
+                HStack {
+                    Spacer()
+                    RichText( "ƒ{1.2}User Guide", size: .large, weight: .bold, defaultColor: "KeyText" )
+                    Spacer()
                 }
             }
-            .navigationBarTitleDisplayMode(.inline)
+
+            NavigationStack {
+                
+                VStack {
+                    HelpPageView( pageFile: "root")
+                }
+            }
+            .frame( maxWidth: .infinity, maxHeight: .infinity)
+            .padding()
+            .background(Color("ControlBack"))
+            .scrollContentBackground(.hidden)
         }
-        .frame( maxWidth: .infinity, maxHeight: .infinity)
-        .padding()
-        .background(Color("ControlBack"))
-        .scrollContentBackground(.hidden)
     }
 }

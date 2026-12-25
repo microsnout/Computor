@@ -9,168 +9,202 @@ import SwiftUI
 
 
 struct ModuleView: View {
-    
-    @Environment(\.dismiss) private var dismiss
-    
     @Environment(CalculatorModel.self) private var model
+    @Environment(\.dismiss) var dismiss
 
     // Open macro module edit sheet for adding or creating new modules
-    @State private var addItem:    Bool = false
-    @State private var editItem:   ModuleRec? = nil
+    @State private var deleteDialog: Bool = false
+    @State private var dialogRec:  ModuleRec? = nil
+    @State private var editItem:  ModuleRec? = nil
+
+    @State var isEditing: Bool = false
+
+    var body: some View {
+        @Bindable var bindableModel = model
+        
+        VStack {
+            ModHeaderView() {
+                ZStack {
+                    HStack {
+                        Spacer()
+                        RichText( "ƒ{1.2}Modules", size: .large, weight: .bold, defaultColor: "KeyText" )
+                        Spacer()
+                    }
+                    HStack {
+                        Spacer()
+                        ModItemListMenu( isEditing: $isEditing )
+                    }
+                }
+            }
+            
+            ModItemList(  items: $bindableModel.db.modTable.objTable, isEditing: $isEditing, controls: modListControls ) { cntl, mr, model in
+                
+                switch cntl {
+                    
+                case .select:
+                    // Navigate to selected item
+                    withAnimation {
+                        model.loadDocument(mr.name)
+                        dismiss()
+                    }
+                    
+                case .delete:
+                    deleteDialog = true
+                    dialogRec = mr
+                    
+                default:
+                    break
+                }
+            }
+            .confirmationDialog("Confirm Deletion", isPresented: $deleteDialog, presenting: dialogRec) { mr in
+                
+                Button("Delete", role: .destructive) {
+                    dialogRec = nil
+                    
+                    // Are we deleting the currently loaded module
+                    if mr.id == model.activeModule.id {
+                        
+                        // Revert to Mod0, it is not possible to delete Mod0
+                        model.loadDocument( modZeroSym )
+                    }
+                    
+                    model.db.deleteModule(mr)
+                }
+                
+                Button("Cancel", role: .cancel) {
+                    // User cancelled, do nothing
+                    dialogRec = nil
+                }
+            }
+        }
+
+    }
     
-    @Binding var list: [ModuleRec]
+    
+    func modListControls( _ item: ModuleRec, _ model: CalculatorModel ) -> [ListControl] {
+        
+        return []
+    }
+}
+
+
+struct ModHeaderView<Content: View>: View {
+    
+    @ViewBuilder let content: Content
     
     var body: some View {
         
-        NavigationStack {
-            VStack {
-                List {
+        ZStack {
+            LinearGradient(gradient: Gradient(colors: [Color("Frame"), Color("Background")]), startPoint: .top, endPoint: .bottom)
+            content
+        }
+        .frame( maxWidth: .infinity, maxHeight: Const.UI.modFrameHeight )
+    }
+    
+}
+
+
+struct ModItemListMenu: View {
+    @Environment(CalculatorModel.self) private var model
+    
+    @State private var addItem:   Bool = false
+    
+    @Binding var isEditing: Bool
+    
+    var body: some View {
+        
+        if isEditing {
+            
+            Button( action: {  withAnimation { isEditing = false } }) {
+                
+                Text("Done")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(.white)
+                    // Adjust padding to control the oval's width vs. height
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 4)
+                    // Solid color or material removes the gradient behind the icon
+                    .background(.ultraThinMaterial, in: Capsule())
+            }
+            .padding( .trailing, 20 )
+        }
+        else {
+            Menu {
+                Button( action: { withAnimation { addItem = true } } ) {
+                    Label( "Create New Module", systemImage: Const.Icon.plus )
+                }
+                
+                Button( action:  { isEditing = true } ) {
+                    Label( "Edit Module List", systemImage: Const.Icon.edit )
+                }
+            }
+            label: {
+                Image( systemName: "ellipsis")
+                    .font(.system(size: 16, weight: .bold))
+                    .foregroundStyle(.white)
+                    // Adjust padding to control the oval's width vs. height
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 8)
+                    // Solid color or material removes the gradient behind the icon
+                    .background(.ultraThinMaterial, in: Capsule())
+            }
+            .disabled( false )
+            .padding( .trailing, 20 )
+            .compositingGroup()
+            .sheet( isPresented: $addItem ) {
+                
+                EditModuleSheet( submitLabel: "Create" ) { (name: String, caption: String) in
                     
-                    ForEach(list) { mfr in
-                        let caption = mfr.isModZero ? "" : (mfr.caption ?? "ç{GrayText}-caption-ç{}")
-                        
-                        HStack {
-                            VStack(alignment: .leading, spacing: 4) {
-                                RichText(mfr.name, size: .normal, weight: .bold, design: .monospaced, defaultColor: "BlackText")
-                                if !caption.isEmpty {
-                                    RichText(caption, size: .normal, weight: .thin, design: .serif, defaultColor: "ModText")
-                                }
-                            }
-                            
-                            Spacer()
-                            
-                            Button(action: { loadModule(mfr) }) {
-                                Image(systemName: Const.Icon.document)
-                            }
-                            .padding([.trailing], 10)
-                            
-                            ActionMenu(editItem: $editItem, mfr: mfr)
-                        }
-                        .padding(.vertical, 8)
-                        .padding(.horizontal, 12)
-                        .background(
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(Color("ControlBack"))
-                        )
-                        .listRowBackground(Color.clear)
-                        .listRowSeparator(.hidden)
-                        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-                        .deleteDisabled(mfr.isModZero)
-                    }
-                    .onMove { fromOffsets, toOffset in
-                        list.move(fromOffsets: fromOffsets, toOffset: toOffset)
-                        model.db.modTable.saveTable()
-                    }
-                    .onDelete(perform: deleteItems)
-
-                }
-                .listStyle(.insetGrouped)
-                .scrollContentBackground(.hidden)
-                
-                .safeAreaInset(edge: .bottom) {
-                    Button(action: { addItem = true }) {
-                        HStack {
-                            Image(systemName: "plus.circle")
-                                .foregroundColor(Color("ModText"))
-                            RichText("Add Macro Module", size: .small, weight: .bold, design: .monospaced, defaultColor: "ModText")
-                            Spacer()
-                        }
-                        .padding()
-                        .background(
-                            RoundedRectangle(cornerRadius: 10)
-                                .fill(Color("ControlBack"))
-                        )
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 8)
-                    }
+                    let capStr: String? = caption.isEmpty ? nil : caption
+                    _ = model.db.createNewModule( symbol: name, caption: capStr)
                 }
             }
-            .background(.white)
-            .toolbar {
-                
-                ToolbarItem(placement: .principal) {
-                    SectionHeaderText( text: "Macro Modules" )
-                }
-                
-                ToolbarItem( placement: .topBarTrailing ) {
-                    EditButton()
-                }
-            }
-            .navigationBarTitleDisplayMode(.inline)
-        }
-
-        // Add a new macro module
-        .sheet( isPresented: $addItem ) {
-            
-            EditModuleSheet( submitLabel: "Create" ) { (name: String, caption: String) in
-                
-                let capStr: String? = caption.isEmpty ? nil : caption
-                _ = model.db.createNewModule( symbol: name, caption: capStr)
-            }
-        }
-        
-        // Edit name and caption of macro module
-        .sheet( item: $editItem ) { (mfr: ModuleRec) in
-            
-            EditModuleSheet( editName: mfr.name , editCaption: mfr.caption ?? "", submitLabel: "Save" ) { (newName: String, newCaption: String) in
-                
-                model.db.setModuleSymbolandCaption( mfr, newSym: newName, newCaption: newCaption.isEmpty ? nil : newCaption )
-            }
-        }
-    }
-    
-    
-    func loadModule( _ mr: ModuleRec ) {
-        model.loadDocument( mr.name )
-        dismiss()
-    }
-    
-    func deleteItems(at offsets: IndexSet) {
-        let itemsToDelete = offsets.map { list[$0] }
-        
-        for mfr in itemsToDelete {
-            if mfr == model.aux.macroMod {
-                model.aux.macroMod = model.db.getModZero()
-                model.aux.macroRec = nil
-            }
-            model.db.deleteModule(mfr)
         }
     }
 }
 
 
-struct ActionMenu: View {
-    
-    @Binding var editItem: ModuleRec?
-    
+struct ModItemMenu: View {
+    @Environment(CalculatorModel.self) private var model
+
+    @State private var editItem:  ModuleRec? = nil
+
     var mfr: ModuleRec
     
     var body: some View {
         let mfrURL = mfr.objectDirectoryURL.appendingPathComponent( mfr.filename )
-        
+
         Menu {
-            Button {
-                // Open module edit sheet
-                editItem = mfr
-            }
-            label: {
-                Label( "Edit symbol and caption", systemImage: "pencil")
-            }
-            
             ShareLink(
                 item: mfrURL,
+                
                 preview: SharePreview(
                     mfr.name,
                     image: Image("AppIcon")
                 )
             ) {
-                Label("Share Document", systemImage: "square.and.arrow.up")
+                Label("Share Module", systemImage: "square.and.arrow.up")
+            }
+            
+            Button( action:  { withAnimation { editItem = mfr } } ) {
+                Label( "Edit name and caption", systemImage: Const.Icon.edit )
             }
         }
         label: {
-            Label("", systemImage: "ellipsis")
+            Image( systemName: "ellipsis")
+                .foregroundStyle( Color("AuxHeaderText").opacity(mfr.isModZero ? 0.3 : 1.0))
+                .padding(.vertical, 14)
+                .padding(.horizontal, 16)
+                .contentShape(Rectangle())
         }
         .disabled( mfr.isModZero )
+        .sheet( item: $editItem ) { mr in
+            
+            EditModuleSheet( editName: mr.name , editCaption: mr.caption ?? "", submitLabel: "Save" ) { (newName: String, newCaption: String) in
+                
+                model.db.setModuleSymbolandCaption( mr, newSym: newName, newCaption: newCaption.isEmpty ? nil : newCaption )
+            }
+        }
     }
 }
 
@@ -276,3 +310,104 @@ struct EditModuleSheet: View {
         .presentationDetents( [.fraction(0.5)] )
     }
 }
+
+
+typealias ModListClosure = ( _ item: ModuleRec, _ model: CalculatorModel ) -> [ListControl]
+
+typealias ModPressClosure = ( _ cntl: ListControl,  _ item: ModuleRec, _ model: CalculatorModel ) -> Void
+
+
+struct ModItemList: View {
+    @Environment(CalculatorModel.self) private var model
+    
+    @Binding var items: [ModuleRec]
+    
+    @Binding var isEditing: Bool
+    
+    var controls: ModListClosure
+    
+    var cpc: ModPressClosure
+    
+    var body: some View {
+        
+        List {
+            ForEach ( items ) { item in
+                
+                let name: String = item.name
+                
+                let caption: String = item.caption ?? ""
+                
+                VStack( spacing: 0 ) {
+                    HStack {
+                        
+                        // Memory two line description
+                        VStack( alignment: .leading, spacing: 0 ) {
+                            
+                            VStack( alignment: .leading ) {
+                                // Tag Symbol
+                                RichText(name, size: .small, weight: .bold, design: .serif, defaultColor: "BlackText" )
+                                
+                                // Caption text
+                                RichText(caption, size: .small, weight: .regular, design: .serif, defaultColor: "UnitText" )
+                            }
+                        }
+                        .frame(height: Const.UI.listItemHeight )
+                        .padding( [.leading ], Const.UI.listItemPadding )
+
+                        Spacer()
+                        
+                        // Button controls at right of rows
+                        HStack( spacing: Const.UI.listItemSpacing ) {
+                            
+                            let controlList = isEditing ? (item.isModZero ? [] : [.delete]) : controls(item, model)
+
+                            
+                            ForEach( controlList, id: \.self ) { cntl in
+                                
+                                Button( action: { cpc(cntl, item, model) } ) {
+                                    Image( systemName: cntl.icon )
+                                        .padding(10)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.borderless)
+                            }
+                            
+                            if !isEditing {
+                                ModItemMenu( mfr: item )
+                            }
+                        }
+                        .padding( [.trailing], 20 )
+                    }
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        guard !isEditing else { return }
+                        withAnimation {
+                            cpc(.select, item, model)
+                        }
+                    }
+                }
+                .listRowSeparator(.hidden)
+                .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
+                .listRowBackground(Color(.systemGray6))
+                .listRowSeparator(.hidden)
+                .moveDisabled(item.isModZero)
+            }
+            .onMove(perform: moveItem)
+        }
+        .listStyle(.plain)
+        .listRowSpacing(7)
+        .padding( .horizontal, 20 )
+        .padding( .vertical, 5)
+        .environment(\.editMode, .constant(isEditing ? .active : .inactive))
+        .environment(\.defaultMinListRowHeight, 0)
+        .environment(\.defaultMinListHeaderHeight, 0)
+        .scrollContentBackground(.hidden)
+        .presentationBackground(Color(.systemBackground))
+    }
+    
+    private func moveItem(from source: IndexSet, to destination: Int) {
+        items.move(fromOffsets: source, toOffset: destination)
+        model.db.modTable.saveTable()
+    }
+}
+

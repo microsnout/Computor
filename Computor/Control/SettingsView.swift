@@ -62,99 +62,103 @@ struct SettingsView: View {
     @State private var modSettings = ModuleSettingRec()
 
     var body: some View {
-        NavigationStack {
-            VStack {
-                List {
-                    Group {
-                        // SECTION COLORS
-                        Section( header: SectionHeaderText( text: "Colors")  ) {
-                            Toggle("Display Dark Mode", isOn: $darkMode)
-                                .tint( Color("Frame"))
-                        }
-                        
-                        // SECTION TEXT
-                        Section( header: SectionHeaderText( text: "Text Size").foregroundColor(Color("DisplayText"))  ) {
-                            
-                            Picker( selection: $priDispTextSize, label: Text("Primary Display")) {
-                                Text("Small").tag(TextSize.small)
-                                Text("Medium").tag(TextSize.normal)
-                                Text("Large").tag(TextSize.large)
-                            }
-                            
-                            Picker( selection: $auxDispTextSize, label: Text("Auxiliary Display")) {
-                                Text("Small").tag(TextSize.small)
-                                Text("Medium").tag(TextSize.normal)
-                                Text("Large").tag(TextSize.large)
-                            }
-                        }
-                        
-                        // SECTION KEYBOARD
-                        Section( header: SectionHeaderText( text: "Keyboard").foregroundColor(Color("DisplayText")) ) {
-                            
-                            Group {
-                                Toggle("Key help captions", isOn: $keyCaptions)
-                                Toggle("Subkey Yellow Dots", isOn: $yellowDots)
-                                Toggle("Parameter Confirmation", isOn: $modalConfirmation)
-                            }
-                            .tint( Color("Frame"))
-                            .listRowSeparator(.hidden)
-                        }
-                        
-                        // SECTION DOCUMENT
-                        Section( header: SectionHeaderText( text: "Polar Co-ordinates").foregroundColor(Color("DisplayText")) ) {
-                            
-                            VStack {
-                                Image( modSettings.navPolar ? "polarNE" : "polarXY")
-                                    .resizable()
-                                    .scaledToFit()
-                                    .frame(width: 150, height: 150)
-                            }
-                            
-                            Group {
-                                Toggle("Navigation Style", isOn: $modSettings.navPolar)
-                            }
-                            .tint( Color("Frame"))
-                            .listRowSeparator(.hidden)
-                        }
+        VStack {
+            ModHeaderView() {
+                HStack {
+                    Spacer()
+                    RichText( "ƒ{1.2}Settings", size: .large, weight: .bold, defaultColor: "KeyText" )
+                    Spacer()
+                }
+            }
 
-                        // SECTION UNITS
-                        Section( header: SectionHeaderText( text: "Module").foregroundColor(Color("DisplayText")) ) {
+            NavigationStack {
+                VStack {
+                    List {
+                        Group {
+                            // SECTION COLORS
+                            Section( header: SectionHeaderText( text: "Colors")  ) {
+                                Toggle("Display Dark Mode", isOn: $darkMode)
+                                    .tint( Color("Frame"))
+                            }
                             
-                            Picker( selection: $modSettings.unitSet, label: Text("Unit Keys")) {
-                                Text("Default").tag(SoftkeyUnits.mixed)
-                                Text("Metric").tag(SoftkeyUnits.metric)
-                                Text("Imperial").tag(SoftkeyUnits.imperial)
-                                Text("Physics").tag(SoftkeyUnits.physics)
-                                Text("Electrical").tag(SoftkeyUnits.electrical)
-                                Text("Navigation").tag(SoftkeyUnits.navigation)
+                            // SECTION TEXT
+                            Section( header: SectionHeaderText( text: "Text Size").foregroundColor(Color("DisplayText"))  ) {
+                                
+                                Picker( selection: $priDispTextSize, label: Text("Primary Display")) {
+                                    Text("Small").tag(TextSize.small)
+                                    Text("Medium").tag(TextSize.normal)
+                                    Text("Large").tag(TextSize.large)
+                                }
+                                
+                                Picker( selection: $auxDispTextSize, label: Text("Auxiliary Display")) {
+                                    Text("Small").tag(TextSize.small)
+                                    Text("Medium").tag(TextSize.normal)
+                                    Text("Large").tag(TextSize.large)
+                                }
+                            }
+                            
+                            // SECTION KEYBOARD
+                            Section( header: SectionHeaderText( text: "Keyboard").foregroundColor(Color("DisplayText")) ) {
+                                
+                                Group {
+                                    Toggle("Key help captions", isOn: $keyCaptions)
+                                    Toggle("Subkey Yellow Dots", isOn: $yellowDots)
+                                    Toggle("Parameter Confirmation", isOn: $modalConfirmation)
+                                }
+                                .tint( Color("Frame"))
+                                .listRowSeparator(.hidden)
+                            }
+                            
+                            // SECTION DOCUMENT
+                            Section( header: SectionHeaderText( text: "Polar Co-ordinates").foregroundColor(Color("DisplayText")) ) {
+                                
+                                VStack {
+                                    Image( modSettings.navPolar ? "polarNE" : "polarXY")
+                                        .resizable()
+                                        .scaledToFit()
+                                        .frame(width: 150, height: 150)
+                                }
+                                
+                                Group {
+                                    Toggle("Navigation Style", isOn: $modSettings.navPolar)
+                                }
+                                .tint( Color("Frame"))
+                                .listRowSeparator(.hidden)
+                            }
+                            
+                            // SECTION UNITS
+                            Section( header: SectionHeaderText( text: "Module").foregroundColor(Color("DisplayText")) ) {
+                                
+                                Picker( selection: $modSettings.unitSet, label: Text("Unit Keys")) {
+                                    Text("Default").tag(SoftkeyUnits.mixed)
+                                    Text("Metric").tag(SoftkeyUnits.metric)
+                                    Text("Imperial").tag(SoftkeyUnits.imperial)
+                                    Text("Physics").tag(SoftkeyUnits.physics)
+                                    Text("Electrical").tag(SoftkeyUnits.electrical)
+                                    Text("Navigation").tag(SoftkeyUnits.navigation)
+                                }
                             }
                         }
+                        .listSectionSeparator(.hidden, edges: .top)
+                        .listSectionSeparatorTint( Color("AccentText"))
                     }
-                    .listSectionSeparator(.hidden, edges: .top)
-                    .listSectionSeparatorTint( Color("AccentText"))
-                }
-                .listStyle( .grouped )
-            }
-            .toolbar {
-                ToolbarItem(placement: .principal) {
-                    SectionHeaderText( text: "Settings" )
+                    .listStyle( .grouped )
                 }
             }
-            .navigationBarTitleDisplayMode(.inline)
-        }
-        .padding()
-        .frame( maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color("ControlBack"))
-        .scrollContentBackground(.hidden)
-        .onAppear() {
-            modSettings = model.kstate.settings
-        }
-        .onChange( of: modSettings ) {
-            
-            model.kstate.settings = modSettings
-            model.changed()
-            model.saveDocument()
-            navigationPolar = modSettings.navPolar
+            .padding()
+            .frame( maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color("ControlBack"))
+            .scrollContentBackground(.hidden)
+            .onAppear() {
+                modSettings = model.kstate.settings
+            }
+            .onChange( of: modSettings ) {
+                
+                model.kstate.settings = modSettings
+                model.changed()
+                model.saveDocument()
+                navigationPolar = modSettings.navPolar
+            }
         }
     }
 }

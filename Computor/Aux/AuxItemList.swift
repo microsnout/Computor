@@ -9,7 +9,7 @@ import SwiftUI
 
 
 enum ListControl: Identifiable {
-    case select, delete, move, recall, store, play, plot
+    case select, delete, move, recall, store, play, plot, edit, share, module
     
     var id: Self { self }
     
@@ -25,6 +25,9 @@ let listControlSysNames: [ListControl: String] = [
     .store:  Const.Icon.arrowUp,
     .play:   Const.Icon.play,
     .plot:   Const.Icon.plot,
+    .edit:   Const.Icon.edit,
+    .share:  Const.Icon.share,
+    .module: Const.Icon.module,
 ]
 
 

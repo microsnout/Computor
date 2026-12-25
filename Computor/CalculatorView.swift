@@ -166,7 +166,7 @@ struct PortraitView : View {
         }
         .sheet( isPresented: $presentSettings ) {
             ControlView()
-                .presentationDetents( [.fraction(0.7), .fraction(1.0)] )
+                .presentationDetents( [.fraction(0.6), .fraction(1.0)] )
         }
     }
 }

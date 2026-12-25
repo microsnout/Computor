@@ -17,7 +17,7 @@ struct ControlView: View {
         TabView {
             
             Group {
-                ModuleView( list: $model.db.modTable.objTable )
+                ModuleView()
                     .tabItem {
                         Label( "Modules", systemImage: Const.Icon.cntlModules )
                     }

@@ -46,6 +46,9 @@ enum Const {
         // Height of of Aux display colored banners
         static let auxFrameHeight = 24.0
         
+        // Height of of Mod display colored banners
+        static let modFrameHeight = 60.0
+        
         // Width of code listing panel in macro detail view
         static let auxCodeListingWidth = 165.0
         
@@ -53,7 +56,7 @@ enum Const {
         static let listItemHeight: CGFloat = 30.0
         
         // Spacing of controls in Memory, Macro and Plot list views
-        static let listItemSpacing: CGFloat = 12.0
+        static let listItemSpacing: CGFloat = 20.0
         
         // Padding for list items of Memory, Macro and Plot list views
         static let listItemPadding: CGFloat = 20.0
@@ -76,11 +79,13 @@ enum Const {
         static let plus     = "plus"
         static let edit     = "pencil"
         static let trash    = "trash"
-        static let document = "candybarphone"
+        static let module   = "candybarphone"
         static let chart    = "chart.line.uptrend.xyaxis"
         static let plot     = "graph.2d"
         static let move     = "line.3.horizontal"
-        
+        static let share    = "square.and.arrow.up"
+        static let menu     = "ellipsis"
+
         static let bulletList  = "list.bullet"
         static let gridList    = "square.grid.2x2"
         static let listDivider = "text.line.magnify"
