@@ -5,9 +5,11 @@
       "title": "Data Entry Mode"
     },
     {
-      "type": "functionDoc",
+      "type": "function",
       "title": "Entering vectors and complex numbers",
-      "notes": "Enter values in reverse order\n    z1 ∆{Enter}\n    y1 ∆{Enter}\n    x1 ∆{<x, y, z>}\n\nEnter values separated by comma ,\n    x1, y1, z1 ∆{<x, y, z>}"
+      "summary": [
+          "Enter values in reverse order\n    z1 ∆{Enter}\n    y1 ∆{Enter}\n    x1 ∆{<x, y, z>}",
+          "Enter values separated by comma ,\n    x1, y1, z1 ∆{<x, y, z>}"]
     }
   ],
   "title": "Data Entry Mode"

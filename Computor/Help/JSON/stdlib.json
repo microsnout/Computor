@@ -5,7 +5,7 @@
       "title": "Standard"
     },
     {
-      "type": "functionDoc",
+      "type": "function",
       "title": "Qf",
       "summary": "Quadratic Function\n\nFind roots of Ax^{2}+Bx+C",
       "parameters": [
@@ -15,7 +15,7 @@
       ]
     },
     {
-      "type": "functionDoc",
+      "type": "function",
       "title": "Pt",
       "summary": "Polynomial Interpolation with Neville's algorithm",
       "parameters": [
@@ -28,7 +28,7 @@
       "title": "Integration"
     },
     {
-      "type": "functionDoc",
+      "type": "function",
       "title": "∫_{T}  ƒ{}Trapezoid Rule",
       "summary": "ç{AccentText}ƒ{1.3}∫_{S}  ƒ{}Simpsons Rule ƒ{}ç{}\n\nç{AccentText}ƒ{1.3}∫_{R}  ƒ{}Romberg Method ƒ{}ç{}\n\nIntegrates ƒ(x) from lower bound to upper bound",
       "parameters": [

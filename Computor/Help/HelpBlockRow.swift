@@ -38,18 +38,35 @@ struct HelpBlockRow: View {
                 }
             }
             
-        case .functionDoc:
-            FunctionDocCard(block: block)
+        case .function:
+            FunctionCard(block: block)
             
         case .note:
             HelpCardContainer {
+                
+                if let notes = block.notes, !notes.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("Notes:")
+                            .font(.subheadline.bold())
+                        
+                        ForEach(notes, id: \.self) { note in
+                            RichText(note, size: .normal, weight: .medium, design: .default)
+                        }
+                    }
+                    .padding(.top, 4)
+                }
+                
                 if let title = block.title {
                     Text(title)
                         .font(.headline)
                         .foregroundStyle(Color("AccentText"))
                 }
-                if let summary = block.summary {
-                    RichText(summary, size: .normal, weight: .medium, design: .default)
+                
+                if let summary = block.summary, !summary.isEmpty {
+                    
+                    ForEach(summary, id: \.self) { line in
+                        RichText(line, size: .normal, weight: .medium, design: .default)
+                    }
                 }
             }
         }
@@ -57,7 +74,7 @@ struct HelpBlockRow: View {
 }
 
 
-struct FunctionDocCard: View {
+struct FunctionCard: View {
     let block: HelpBlock
     
     var body: some View {
@@ -71,8 +88,11 @@ struct FunctionDocCard: View {
             }
             
             // Summary
-            if let summary = block.summary {
-                RichText(summary, size: .normal, weight: .medium, design: .default)
+            if let summary = block.summary, !summary.isEmpty {
+                
+                ForEach(summary, id: \.self) { line in
+                    RichText(line, size: .normal, weight: .medium, design: .default)
+                }
             }
             
             // Parameters (replaces ß{Parameters:})

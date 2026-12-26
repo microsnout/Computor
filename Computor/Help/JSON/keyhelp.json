@@ -5,7 +5,7 @@
       "title": "M"
     },
     {
-      "type": "functionDoc",
+      "type": "function",
       "title": "Map-x",
       "summary": "Maps a function ƒ(x) to each element of a sequence",
       "parameters": [
@@ -15,7 +15,7 @@
       "notes": "Function is entered after invoking Map fn and can be a single key like x^{2} or a compound function {...}"
     },
     {
-      "type": "functionDoc",
+      "type": "function",
       "title": "Map-xy",
       "summary": "Maps a function ƒ(x,y) to each element of 2 sequences",
       "parameters": [
@@ -31,7 +31,7 @@
       "summary": "- Not yet implemented"
     },
     {
-      "type": "functionDoc",
+      "type": "function",
       "title": "Range",
       "summary": "Generates a range of integers from 1 to N",
       "parameters": [
@@ -53,7 +53,7 @@
       "title": "R"
     },
     {
-      "type": "functionDoc",
+      "type": "function",
       "title": "Reduce",
       "summary": "Combine all elements of a sequence into a single value. Applies ƒ(x, y) to succesive elements of X",
       "parameters": [
@@ -68,7 +68,7 @@
       "title": "S"
     },
     {
-      "type": "functionDoc",
+      "type": "function",
       "title": "Seq: Sequence",
       "summary": "Generates a sequence of values in a Row matrix",
       "parameters": [
