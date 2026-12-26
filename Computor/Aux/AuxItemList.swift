@@ -95,11 +95,6 @@ struct AuxItemList<T>: View where T: ItemRec {
                             }
                             .frame(height: Const.UI.listItemHeight )
                             .padding( [.leading ], Const.UI.listItemPadding )
-                            .onTapGesture {
-                                withAnimation {
-                                    cpc(.select, item, model)
-                                }
-                            }
                         }
                         
                         Spacer()
@@ -121,11 +116,12 @@ struct AuxItemList<T>: View where T: ItemRec {
                         .padding( [.trailing], 20 )
                     }
                     .contentShape(Rectangle())
-                    
-                    // .if ( divider ) { view in
-                    //     view.background(.lightGrey)
-                    // }
-                    
+                    .onTapGesture {
+                        withAnimation {
+                            cpc(.select, item, model)
+                        }
+                    }
+
                     if ( !divider ) {
                         Divider()
                             .padding( [.top], 5 )
