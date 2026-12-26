@@ -1,0 +1,19 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "title": "Navigation Conversions"
+    },
+    {
+      "type": "note",
+      "title": "Degrees of Longitude <-> Time",
+      "summary": "Longitude in degrees, DMS, DM or minutes can be converted to hours or Hours:Min:Sec.\nOne hour corresponds to 15 degrees, so 24h makes 360 degrees."
+    },
+    {
+      "type": "note",
+      "title": "Degrees of Latitude <-> Nautical Miles",
+      "summary": "Degrees, DMS, DM or minutes of angle convert to nautical miles.\nOne minute of latitude equals one nautical mile."
+    }
+  ],
+  "title": "Navigation Conversions"
+}

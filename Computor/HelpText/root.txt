@@ -1,9 +1,0 @@
-@@Computor Help Topics
-####
-$$Key Functions/keyhelp
-####
-$$Standard Library Functions/stdlib
-####
-$$Data Entry Mode/dataEntry
-####
-$$Navigation Conversions/navconv

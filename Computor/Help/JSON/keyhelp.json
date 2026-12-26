@@ -1,0 +1,89 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "title": "M"
+    },
+    {
+      "type": "functionDoc",
+      "title": "Map-x",
+      "summary": "Maps a function ƒ(x) to each element of a sequence",
+      "parameters": [
+        "X: [1 x N] matrix of any type"
+      ],
+      "example": "4 ∆{Range}\n    x: [1 2 3 4]\n∆{Map-x} x^{2}\n    x: [1 4 9 16]",
+      "notes": "Function is entered after invoking Map fn and can be a single key like x^{2} or a compound function {...}"
+    },
+    {
+      "type": "functionDoc",
+      "title": "Map-xy",
+      "summary": "Maps a function ƒ(x,y) to each element of 2 sequences",
+      "parameters": [
+        "Y: [1 x N] row matrix",
+        "X: [1 x N] row matrix"
+      ],
+      "example": "4 ∆{Range} ∆{Enter}\n    y: [1, 2, 3, 4]\n    x: [1, 2, 3, 4]\n100 X\n    y: [1, 2, 3, 4]\n    x: [100, 200, 300, 400]\n∆{Map-xy} +\n    x: [101, 201, 301, 401]",
+      "notes": "Function ƒ(x,y) is entered after invoking Map fn and can be a single key like '+' or a compound function {...}"
+    },
+    {
+      "type": "note",
+      "title": "Map-xyz",
+      "summary": "- Not yet implemented"
+    },
+    {
+      "type": "functionDoc",
+      "title": "Range",
+      "summary": "Generates a range of integers from 1 to N",
+      "parameters": [
+        "X: N"
+      ],
+      "example": "6 ∆{Range}\n    x: [1, 2, 3, 4, 5, 6]"
+    },
+    {
+      "type": "header",
+      "title": "P"
+    },
+    {
+      "type": "note",
+      "title": "PopX, PopXY, PopXYZ",
+      "summary": "Pop registers off the stack into same named memories. Used mainly by macro functions to remove and store parameters in local memories."
+    },
+    {
+      "type": "header",
+      "title": "R"
+    },
+    {
+      "type": "functionDoc",
+      "title": "Reduce",
+      "summary": "Combine all elements of a sequence into a single value. Applies ƒ(x, y) to succesive elements of X",
+      "parameters": [
+        "Y: Initial scalar value",
+        "X: [1 x N] Sequence of values"
+      ],
+      "example": "5 ∆{Range}\n    x: [1, 2, 3, 4, 5]\n∆{ClrY}\n∆{Reduce} '+'\n    x: 15\n    ",
+      "notes": "Value returned by ƒ is passed in Y to next iteration. Final return value of ƒ is left in X"
+    },
+    {
+      "type": "header",
+      "title": "S"
+    },
+    {
+      "type": "functionDoc",
+      "title": "Seq: Sequence",
+      "summary": "Generates a sequence of values in a Row matrix",
+      "parameters": [
+        "Z: Initial value",
+        "Y: Increment value",
+        "X: Number of iterations"
+      ],
+      "example": "10 ∆{Enter}\n2 ∆{Enter}\n6 ∆{Seq}\n    x: [10, 12, 14, 16, 18, 20]",
+      "notes": "- Any type that supports addition '+' is supported"
+    },
+    {
+      "type": "note",
+      "title": "Sto, StoY, StoZ",
+      "summary": "Store register X, Y or Z in an existing memory or a new memory. Does not alter the stack."
+    }
+  ],
+  "title": "M"
+}

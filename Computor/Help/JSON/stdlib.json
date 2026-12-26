@@ -1,0 +1,42 @@
+{
+  "blocks": [
+    {
+      "type": "header",
+      "title": "Standard"
+    },
+    {
+      "type": "functionDoc",
+      "title": "Qf",
+      "summary": "Quadratic Function\n\nFind roots of Ax^{2}+Bx+C",
+      "parameters": [
+        "z: C",
+        "y: B",
+        "x: A"
+      ]
+    },
+    {
+      "type": "functionDoc",
+      "title": "Pt",
+      "summary": "Polynomial Interpolation with Neville's algorithm",
+      "parameters": [
+        "y: Points, [<x,y>,...]",
+        "x: x-value to evaluate"
+      ]
+    },
+    {
+      "type": "header",
+      "title": "Integration"
+    },
+    {
+      "type": "functionDoc",
+      "title": "∫_{T}  ƒ{}Trapezoid Rule",
+      "summary": "ç{AccentText}ƒ{1.3}∫_{S}  ƒ{}Simpsons Rule ƒ{}ç{}\n\nç{AccentText}ƒ{1.3}∫_{R}  ƒ{}Romberg Method ƒ{}ç{}\n\nIntegrates ƒ(x) from lower bound to upper bound",
+      "parameters": [
+        "y: Upper Bound",
+        "x: Lower Bound"
+      ],
+      "notes": "Function is entered after invoking integration and can be a single key like x^{2} or a compound function {...}"
+    }
+  ],
+  "title": "Standard"
+}
