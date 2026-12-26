@@ -102,12 +102,14 @@ struct FunctionDocCard: View {
             }
             
             // Notes (replaces ß{Notes:})
-            if let notes = block.notes {
-                VStack(alignment: .leading, spacing: 4) {
+            if let notes = block.notes, !notes.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
                     Text("Notes:")
                         .font(.subheadline.bold())
                     
-                    RichText(notes, size: .normal, weight: .medium, design: .default)
+                    ForEach(notes, id: \.self) { note in
+                        RichText(note, size: .normal, weight: .medium, design: .default)
+                    }
                 }
                 .padding(.top, 4)
             }
