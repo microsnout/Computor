@@ -42,7 +42,7 @@ struct SheetCollapsibleView<Content: View>: View {
         VStack( alignment: .leading ) {
             
             HStack {
-                RichText( "ƒ{1.2}\(label)", size: .large, weight: .bold, design: .default, defaultColor: "WhiteText")
+                RichText( "ƒ{1.2}\(label)", size: .large, weight: .bold, design: .default, defaultColor: "whiteFixed")
                 
                 Spacer()
                 
@@ -59,6 +59,7 @@ struct SheetCollapsibleView<Content: View>: View {
                         }
                     }
                 }
+                .foregroundStyle(Color.white)
             }
             .padding(0)
             

@@ -14,13 +14,36 @@ extension UTType {
 }
 
 
+enum AppAppearance: String, CaseIterable, Identifiable {
+    case system
+    case light
+    case dark
+    
+    var id: String { rawValue }
+    
+    var title: String {
+        switch self {
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
+        }
+    }
+    
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
+        }
+    }
+}
+
+
 @main
 struct ComputorApp: App {
+    @AppStorage("appAppearance") private var appearance: AppAppearance = .system
     
     @State private var model = CalculatorModel()
-    
-    @AppStorage(.settingsDarkModeKey)
-    private var darkMode = false
     
     @State private var replaceDialog = false
     
@@ -34,12 +57,13 @@ struct ComputorApp: App {
         // Install Library Functions
         installFunctions()
     }
+
     
     var body: some Scene {
         WindowGroup {
             CalculatorView()
                 .environment(model)
-                .preferredColorScheme( darkMode ? .dark : .light)
+                .preferredColorScheme(appearance.colorScheme)
                 .accentColor( Color("MenuIcon"))
                 .onOpenURL { url in
                     

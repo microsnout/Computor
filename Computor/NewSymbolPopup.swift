@@ -254,7 +254,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
         let symText = state.getDisplayText()
         
         VStack( alignment: .center ) {
-            RichText( symText, size: .normal, defaultColor: "BlackText").padding( [.top], 20 )
+            RichText( symText, size: .normal, defaultColor: "blackFixed").padding( [.top], 20 )
             
             KeypadView( padSpec: padList[state.charSet.rawValue], keyPressHandler: self )
                 .padding( [.leading, .trailing, .bottom] )
@@ -266,7 +266,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
                 
                 HStack {
                     ForEach ( setList, id: \.self ) { cs in
-                        Text( setLabels[cs.rawValue] )
+                        Text( setLabels[cs.rawValue] ).foregroundColor(.black)
                             .if ( cs == state.charSet ) { txt in
                                 // Add border around selected char set
                                 txt.overlay(
@@ -312,7 +312,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
                 {
                     Image( systemName: "checkmark.diamond.fill" )
                 }
-                .accentColor( Color.green )
+                .accentColor( Color("mediumGreen") )
                 .disabled( !state.isAvailable )
                 
             }.padding( [.bottom], 20)

@@ -318,6 +318,7 @@ typealias ModPressClosure = ( _ cntl: ListControl,  _ item: ModuleRec, _ model: 
 
 
 struct ModItemList: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(CalculatorModel.self) private var model
     
     @Binding var items: [ModuleRec]
@@ -348,7 +349,7 @@ struct ModItemList: View {
                                 RichText(name, size: .small, weight: .bold, design: .serif, defaultColor: "BlackText" )
                                 
                                 // Caption text
-                                RichText(caption, size: .small, weight: .regular, design: .serif, defaultColor: "UnitText" )
+                                RichText(caption, size: .normal, weight: .bold, design: .serif, defaultColor: "UnitText" )
                             }
                         }
                         .frame(height: Const.UI.listItemHeight )
@@ -388,7 +389,7 @@ struct ModItemList: View {
                 }
                 .listRowSeparator(.hidden)
                 .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
-                .listRowBackground(Color(.systemGray6))
+                .listRowBackground(Color("GreyBack"))
                 .listRowSeparator(.hidden)
                 .moveDisabled(item.isModZero)
             }

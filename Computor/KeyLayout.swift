@@ -29,7 +29,7 @@ let ksModalPop = KeySpec( width: 30, height: 30,
                           keyColor: "ModalKeyColor", textColor: "ModalKeyText")
 
 let ksSheetPop = KeySpec( width: 30, height: 30,
-                          keyColor: "SheetKeyColor", textColor: "BlackText")
+                          keyColor: "SheetKeyColor", textColor: "blackFixed")
 
 let ksModuleKey = KeySpec( width: 70, height: 30,
                           keyColor: "SheetKeyColor", textColor: "BlackText")

@@ -8,7 +8,8 @@
 import SwiftUI
 
 struct ControlView: View {
-    
+    @AppStorage("appAppearance") private var appearance: AppAppearance = .system
+
     @Environment(CalculatorModel.self) private var model
 
     var body: some View {
@@ -40,6 +41,10 @@ struct ControlView: View {
 #endif
                 
             }
+            .preferredColorScheme(appearance.colorScheme)
+            .overlay(
+                RoundedRectangle(cornerRadius: 8)
+                    .stroke(Color("Frame"), lineWidth: 1))
         }
     }
 }

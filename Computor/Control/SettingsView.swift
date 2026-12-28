@@ -8,7 +8,6 @@
 import SwiftUI
 
 extension String {
-    static var settingsDarkModeKey : String { "settings.darkMode" }
     static var settingsSerifFontKey : String { "settings.serifFont" }
     static var settingsPriDispTextSize : String { "settings.priDispTextSize" }
     static var settingsAuxDispTextSize : String { "settings.auxDispTextSize" }
@@ -33,11 +32,10 @@ struct SectionHeaderText: View {
 
 
 struct SettingsView: View {
+    @AppStorage("appAppearance") private var appearance: AppAppearance = .system
+
     @Environment(CalculatorModel.self) private var model
 
-    @AppStorage(.settingsDarkModeKey)
-    private var darkMode = false
-    
     @AppStorage(.settingsSerifFontKey)
     private var serifFont = false
     
@@ -75,12 +73,17 @@ struct SettingsView: View {
                 VStack {
                     List {
                         Group {
-                            // SECTION COLORS
-                            Section( header: SectionHeaderText( text: "Colors")  ) {
-                                Toggle("Display Dark Mode", isOn: $darkMode)
-                                    .tint( Color("Frame"))
+                            Section( header: SectionHeaderText( text: "Appearance").foregroundColor(Color("DisplayText"))  ) {
+                                
+                                // Appearance Colors - Light, Dark or System
+                                Picker("Appearance", selection: $appearance) {
+                                    ForEach(AppAppearance.allCases) { option in
+                                        Text(option.title).tag(option)
+                                    }
+                                }
+                                .pickerStyle(.segmented)
                             }
-                            
+                        
                             // SECTION TEXT
                             Section( header: SectionHeaderText( text: "Text Size").foregroundColor(Color("DisplayText"))  ) {
                                 

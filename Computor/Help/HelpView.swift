@@ -26,6 +26,7 @@ struct HelpView: View {
                         HelpPageView(pageFile: targetFile)
                     }
             }
+            .padding()
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color("ControlBack"))
             .scrollContentBackground(.hidden)
