@@ -321,7 +321,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
         .accentColor( .black )
         .background() {
             
-            Color( "SuperLightGray")
+            Color( uiColor: .systemBackground )
                 .cornerRadius(Const.UI.popupRadius)
                 .border(Color("Frame"), width: Const.UI.popupFrameWidth)
                 .padding( [.leading, .trailing], 20 )
