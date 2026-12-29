@@ -88,7 +88,7 @@ struct AuxPlotPatternView : View {
         case .none:
             VStack {
                 AuxHeaderView( theme: Theme.lightPurple ) {
-                    RichText( "Plot", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                    RichText( "Plot", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                 }
                 
                 Spacer()
@@ -180,7 +180,7 @@ struct PlotListView: View {
             AuxHeaderView( theme: Theme.lightPurple ) {
                 HStack {
                     Spacer()
-                    RichText( "Plots", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                    RichText( "Plots", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                     Spacer()
                     PlotItemListMenu( isEditing: $isEditing )
                 }
@@ -249,7 +249,7 @@ struct PlotItemListMenu: View {
         if isEditing {
             
             Button( action: { withAnimation { isEditing = false } }) {
-                RichText( "Done", size: .small, weight: .bold, defaultColor: "BlackText" )
+                RichText( "Done", size: .small, weight: .bold )
                     .padding( [.trailing], 8 )
             }
         }
@@ -342,7 +342,7 @@ struct PlotEditSheet: View {
                 Spacer()
                 
                 Button( action: { pcc(mTag, xTag, caption); dismiss() } ) {
-                    RichText( "Done", size: .large, weight: .bold, design: .default, defaultColor: "WhiteText")
+                    RichText( "Done", size: .large, weight: .bold, design: .default, defColor: Color.white)
                 }
             }
             .padding( [.top], 5 )

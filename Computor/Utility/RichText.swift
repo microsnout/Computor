@@ -47,7 +47,7 @@ struct RichText: View {
     let bodyFont: Font
     let subScriptFont: Font
     var baseLine: CGFloat
-    let defaultColor: String
+    let defaultColor: Color
     
     let textSize: TextSize
     let textWeight: Font.Weight
@@ -55,7 +55,7 @@ struct RichText: View {
     
     init( _ inputStr: String, size: TextSize,
           weight: Font.Weight = .regular, design: Font.Design = .default,
-          defaultColor: String = "DisplayText") {
+          defColor: Color? = nil) {
         
         let (body, sub, base) = getTextSpec(size)
         
@@ -63,7 +63,7 @@ struct RichText: View {
         self.bodyFont = .system( size: body, weight: weight, design: design)
         self.subScriptFont = .system( size: sub, weight: weight, design: design)
         self.baseLine = base
-        self.defaultColor = defaultColor
+        self.defaultColor = defColor ?? Color.primary
         
         self.textSize   = size
         self.textWeight = weight
@@ -85,11 +85,11 @@ struct RichText: View {
             let subStrP1 = string[..<validIndex]
             var subStrP2 = string[validIndex...]
             
-            text = text + Text(subStrP1).font(bodyFont).foregroundColor( Color(color))
+            text = text + Text(subStrP1).font(bodyFont).foregroundColor(color)
             
             if subStrP2.count < 3 {
                 // No possible string op
-                return text + Text(subStrP2).font(bodyFont).foregroundColor( Color(color))
+                return text + Text(subStrP2).font(bodyFont).foregroundColor(color)
             }
             
             // Operation code is member of opCodeSet
@@ -150,7 +150,7 @@ struct RichText: View {
                     .foregroundColor( Color("AccentText") )
 
             case "ç":
-                color = opStr.isEmpty ? defaultColor : opStr
+                color = opStr.isEmpty ? defaultColor : Color(opStr)
                 
             case "ƒ":
                 if opStr.isEmpty {
@@ -174,12 +174,12 @@ struct RichText: View {
             default:
                 text = text + Text(opStr)
                     .font(bodyFont)
-                    .foregroundColor( Color(color))
+                    .foregroundColor(color)
             }
             string = String(subStrP2)
         }
         
-        text = text + Text(string).font(bodyFont).foregroundColor( Color(color))
+        text = text + Text(string).font(bodyFont).foregroundColor(color)
         return text
     }
 }

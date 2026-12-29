@@ -166,7 +166,7 @@ struct AuxRegisterView: View {
                 HStack {
                     Spacer()
                     
-                    RichText( "Register \(regName)", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                    RichText( "Register \(regName)", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                     
                     Spacer()
                     

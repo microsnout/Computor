@@ -311,7 +311,7 @@ struct SubPopMenu: View {
                                             size: .small,
                                             weight: .bold,
                                             design: serifFont ? .serif : .default,
-                                            defaultColor: keySpec.textColor ).offset( x: 0, y: 4 )
+                                            defColor: Color(keySpec.textColor) ).offset( x: 0, y: 4 )
                                         Spacer()
                                     }
                                 }
@@ -333,7 +333,7 @@ struct SubPopMenu: View {
                                                     size: .small,
                                                     weight: .bold,
                                                     design: serifFont ? .serif : .default,
-                                                    defaultColor: color)
+                                                    defColor: Color(color) )
                                             )
                                         }
                                         .if ( key.image != nil ) { view in
@@ -609,9 +609,9 @@ struct MacroLibraryPopup: View, KeyPressHandler {
                 
                 // User Lib or System Lib picker
                 Picker("", selection: $libSource) {
-                    RichText( "User", size: .small, weight: .regular, design: .default, defaultColor: "BlackText" )
+                    RichText( "User", size: .small, weight: .regular, design: .default )
                         .tag(LibrarySource.user)
-                    RichText( "Standard", size: .small, weight: .regular, design: .default, defaultColor: "BlackText" )
+                    RichText( "Standard", size: .small, weight: .regular, design: .default )
                         .tag(LibrarySource.system)
                 }
                 .pickerStyle(.segmented)
@@ -889,7 +889,7 @@ struct KeyView: View {
                         // Add rich text label to key
                         view.overlay(
                             RichText( keyText!, size: .normal, weight: .bold,
-                                      defaultColor: padSpec.keySpec.textColor)
+                                      defColor: Color(padSpec.keySpec.textColor) )
                         )
                     }
                     .if ( key.image != nil ) { view in

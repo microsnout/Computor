@@ -254,7 +254,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
         let symText = state.getDisplayText()
         
         VStack( alignment: .center ) {
-            RichText( symText, size: .normal, defaultColor: "blackFixed").padding( [.top], 20 )
+            RichText( symText, size: .normal).padding( [.top], 20 )
             
             KeypadView( padSpec: padList[state.charSet.rawValue], keyPressHandler: self )
                 .padding( [.leading, .trailing, .bottom] )

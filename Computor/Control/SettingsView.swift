@@ -64,7 +64,7 @@ struct SettingsView: View {
             ModHeaderView() {
                 HStack {
                     Spacer()
-                    RichText( "ƒ{1.2}Settings", size: .large, weight: .bold, defaultColor: "KeyText" )
+                    RichText( "ƒ{1.2}Settings", size: .large, weight: .bold, defColor: Color("KeyText") )
                     Spacer()
                 }
             }

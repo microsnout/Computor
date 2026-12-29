@@ -67,7 +67,7 @@ extension GraphicsContext {
     }
     
     
-    func arrow( from: CGPoint, to: CGPoint, with shading: GraphicsContext.Shading = .color(.black), style: StrokeStyle = StrokeStyle() ) {
+    func arrow( from: CGPoint, to: CGPoint, with shading: GraphicsContext.Shading = .color(.primary), style: StrokeStyle = StrokeStyle() ) {
         
         stroke(
             Path { path in
@@ -192,7 +192,7 @@ struct PlotVectorView : View {
                         }
                     
                     Spacer()
-                    RichText( "Plot", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                    RichText( "Plot", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                     Spacer()
 
                     // BUTTON - New memory creation button

@@ -71,7 +71,7 @@ struct AuxItemList<T>: View where T: ItemRec {
                                     .frame( height: 3 )
                                     .padding( [.leading], 20 )
                                 
-                                RichText(caption, size: .normal, weight: .regular, design: .serif, defaultColor: "BlackText" )
+                                RichText(caption, size: .normal, weight: .regular, design: .serif )
                                 
                                 Color("MenuIcon")
                                     .frame( height: 3 )
@@ -84,10 +84,10 @@ struct AuxItemList<T>: View where T: ItemRec {
                                 
                                 HStack {
                                     // Tag Symbol
-                                    RichText(sym, size: .small, weight: .bold, design: .serif, defaultColor: "BlackText" )
+                                    RichText(sym, size: .small, weight: .bold, design: .serif )
                                     
                                     // Caption text
-                                    RichText(caption, size: .small, weight: .regular, design: .serif, defaultColor: "UnitText" )
+                                    RichText(caption, size: .small, weight: .regular, design: .serif, defColor: Color("UnitText") )
                                 }
                                 
                                 // 2nd Line Item text - Value for memories
@@ -166,7 +166,7 @@ struct ListDividerEditSheet: View {
                 Spacer()
                 
                 Button( action: { ldc(caption); dismiss() } ) {
-                    RichText( "Done", size: .large, weight: .bold, design: .default, defaultColor: "WhiteText")
+                    RichText( "Done", size: .large, weight: .bold, design: .default, defColor: Color.white)
                 }
             }
             .padding( [.top], 5 )

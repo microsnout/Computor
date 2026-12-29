@@ -32,6 +32,7 @@ struct MemoryDetailView: View {
                         // Back to Memory List
                         Image( systemName: "chevron.left")
                             .padding( [.leading], 10 )
+                            .foregroundColor( Color.black )
                             .onTapGesture {
                                 withAnimation {
                                     model.aux.memRec = nil
@@ -39,7 +40,7 @@ struct MemoryDetailView: View {
                             }
                         
                         Spacer()
-                        RichText( "Memory Detail", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                        RichText( "Memory Detail", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                         Spacer()
 
                         // BUTTON - New memory creation button
@@ -76,10 +77,10 @@ struct MemoryDetailView: View {
                                 
                                 VStack {
                                     //  SYMBOL
-                                    RichText("ƒ{1.5}\(sym)", size: .large, weight: .bold, design: .serif, defaultColor: "BlackText" )
+                                    RichText("ƒ{1.5}\(sym)", size: .large, weight: .bold, design: .serif )
                                     
                                     // CAPTION
-                                    RichText( "ƒ{1.2}\(caption)", size: .large, design: .serif, defaultColor: "UnitText" )
+                                    RichText( "ƒ{1.2}\(caption)", size: .large, design: .serif, defColor: Color("UnitText") )
                                         .onTapGesture {
                                             renameSheet = true
                                         }

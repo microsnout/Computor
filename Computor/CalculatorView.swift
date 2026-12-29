@@ -258,7 +258,7 @@ struct TitleBar: View {
             
             Spacer()
             
-            RichText( modName, size: .small, weight: .bold, design: .default, defaultColor: "AccentText" )
+            RichText( modName, size: .small, weight: .bold, design: .default, defColor: Color("AccentText") )
             Button {
                 presentSettings = true
             } label: {

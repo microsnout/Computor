@@ -27,7 +27,7 @@ struct ModuleView: View {
                 ZStack {
                     HStack {
                         Spacer()
-                        RichText( "ƒ{1.2}Modules", size: .large, weight: .bold, defaultColor: "KeyText" )
+                        RichText( "ƒ{1.2}Modules", size: .large, weight: .bold, defColor: Color("KeyText") )
                         Spacer()
                     }
                     HStack {
@@ -346,10 +346,10 @@ struct ModItemList: View {
                             
                             VStack( alignment: .leading ) {
                                 // Tag Symbol
-                                RichText(name, size: .small, weight: .bold, design: .serif, defaultColor: "BlackText" )
+                                RichText(name, size: .small, weight: .bold, design: .serif )
                                 
                                 // Caption text
-                                RichText(caption, size: .normal, weight: .bold, design: .serif, defaultColor: "UnitText" )
+                                RichText(caption, size: .normal, weight: .bold, design: .serif, defColor: Color("UnitText") )
                             }
                         }
                         .frame(height: Const.UI.listItemHeight )

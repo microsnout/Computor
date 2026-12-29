@@ -38,6 +38,7 @@ struct MacroDetailView: View {
                     // Navigate back to Macro List view
                     Image( systemName: Const.Icon.chevronLeft )
                         .padding( [.leading], 5 )
+                        .foregroundColor( Color.black )
                         .onTapGesture {
                             if mr?.isEmpty ?? false {
                                 model.db.deleteMacro( SymbolTag.Blank, from: model.aux.macroMod)
@@ -51,19 +52,11 @@ struct MacroDetailView: View {
                         }
                     
                     Spacer()
-                    RichText(captionTxt, size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                    RichText(captionTxt, size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                     Spacer()
                     
                     HStack {
                         Spacer()
-                        
-                        // PENCIL EDIT BUTTON
-                        Button {
-                            editSheet = true
-                            hapticFeedback.impactOccurred()
-                        } label: {
-                            Image( systemName: "square.and.pencil")
-                        }
 
                         // BUTTON - New memory creation button
                         Image( systemName: model.aux.expanded ? Const.Icon.shrink : Const.Icon.expand )
@@ -87,7 +80,7 @@ struct MacroDetailView: View {
                 Divider()
                 
                 // Right panel fields
-                MacroDetailRightPanel( refreshView: $refreshView )
+                MacroDetailRightPanel( refreshView: $refreshView, editSheet: $editSheet )
             }
         }
         .padding( [.bottom, .leading, .trailing], 5 )
@@ -222,7 +215,7 @@ struct MacroCodeListing: View {
                                 model.macroTapLine(x)
                             }
                             .if ( isEven(x) ) { view in
-                                view.background( Color("SuperLightGray") )
+                                view.background( Color(uiColor: .secondarySystemBackground) )
                             }
                         }
                         .onChange( of: list.count ) {
@@ -255,7 +248,8 @@ struct MacroDetailRightPanel: View {
     @State private var confirmRec = false
     
     @Binding var refreshView: Bool
-    
+    @Binding var editSheet: Bool
+
     
     func enablePlay() -> Bool {
         
@@ -318,6 +312,8 @@ struct MacroDetailRightPanel: View {
         let kcFn: KeyCode? = model.getKeyAssignment(for: symTag, in: model.aux.macroMod)
         
         let fnText = kcFn == nil ? "" : "F\(kcFn!.rawValue % 10)"
+        
+        let hapticFeedback = UIImpactFeedbackGenerator(style: .medium)
 
         HStack {
             let caption = mr?.caption ?? "ç{GrayText}-caption-"
@@ -329,6 +325,18 @@ struct MacroDetailRightPanel: View {
             VStack( alignment: .leading, spacing: 5 ) {
                 
                 Spacer().frame( height: 5 )
+                
+                HStack {
+                    Spacer()
+                    
+                    // PENCIL EDIT BUTTON
+                    Button {
+                        editSheet = true
+                        hapticFeedback.impactOccurred()
+                    } label: {
+                        Image( systemName: "square.and.pencil")
+                    }
+                }
                 
                 // SYMBOL
                 HStack( spacing: 0 ) {

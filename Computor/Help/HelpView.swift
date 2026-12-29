@@ -15,7 +15,7 @@ struct HelpView: View {
             ModHeaderView {
                 HStack {
                     Spacer()
-                    RichText("ƒ{1.2}User Guide", size: .large, weight: .bold, defaultColor: "KeyText")
+                    RichText("ƒ{1.2}User Guide", size: .large, weight: .bold, defColor: Color("KeyText") )
                     Spacer()
                 }
             }

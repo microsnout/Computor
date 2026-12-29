@@ -13,7 +13,7 @@ struct SheetHeaderText: View {
     
     var body: some View {
         
-        RichText( "ƒ{1.2}\(txt)", size: .large, weight: .bold, design: .default, defaultColor: "WhiteText")
+        RichText( "ƒ{1.2}\(txt)", size: .large, weight: .bold, design: .default, defColor: Color.white )
             .padding( [.top], 10 )
     }
 }
@@ -129,7 +129,7 @@ struct MacroEditSheet: View {
                 
                 // DONE
                 Button( action: { dismiss() } ) {
-                    RichText( "Done", size: .large, weight: .bold, design: .default, defaultColor: "WhiteText")
+                    RichText( "Done", size: .large, weight: .bold, design: .default, defColor: Color.white )
                 }
             }
             .padding( [.top], 5 )
@@ -232,7 +232,7 @@ struct ModuleKeyView: View {
                 .frame( width: keyW, height: keySpec.height )
                 .cornerRadius( keySpec.radius )
                 .overlay(
-                    RichText( modSym, size: .normal, weight: .regular, defaultColor: keySpec.textColor)
+                    RichText( modSym, size: .normal, weight: .regular, defColor: Color(keySpec.textColor) )
                 )
         }
         .frame( width: keyW, height: keySpec.height )

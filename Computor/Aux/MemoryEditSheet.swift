@@ -46,7 +46,7 @@ struct MemoryEditSheet: View {
                 Spacer()
                 
                 Button( action: { scc(mTag, caption); dismiss() } ) {
-                    RichText( "Done", size: .large, weight: .bold, design: .default, defaultColor: "whiteFixed")
+                    RichText( "Done", size: .large, weight: .bold, design: .default, defColor: Color.white )
                 }
             }
             .padding( [.top], 5 )

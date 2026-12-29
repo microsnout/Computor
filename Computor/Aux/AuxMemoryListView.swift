@@ -51,7 +51,7 @@ struct MemoryListView: View {
                 
                 HStack {
                     Spacer()
-                    RichText( "Memory", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                    RichText( "Memory", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                     Spacer()
                     MemoryItemListMenu( isEditing: $isEditing )
                 }
@@ -118,7 +118,7 @@ struct MemoryItemListMenu: View {
         if isEditing {
             
             Button( action: { withAnimation { isEditing = false } }) {
-                RichText( "Done", size: .small, weight: .bold, defaultColor: "BlackText" )
+                RichText( "Done", size: .small, weight: .bold )
                     .padding( [.trailing], 8 )
             }
         }

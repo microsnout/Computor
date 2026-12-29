@@ -51,7 +51,7 @@ struct MacroListView: View {
             AuxHeaderView( theme: Theme.lightYellow ) {
                 HStack {
                     Spacer()
-                    RichText( "Macros", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                    RichText( "Macros", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                     Spacer()
                     MacroItemListMenu( isEditing: $isEditing )
                 }
@@ -128,7 +128,7 @@ struct MacroItemListMenu: View {
         if isEditing {
             
             Button( action: { withAnimation { isEditing = false } }) {
-                RichText( "Done", size: .small, weight: .bold, defaultColor: "BlackText" )
+                RichText( "Done", size: .small, weight: .bold, defColor: Color.black )
                     .padding( [.trailing], 8 )
             }
         }

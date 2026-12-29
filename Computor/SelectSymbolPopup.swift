@@ -33,7 +33,7 @@ struct MemoryKeyView: View {
                 .cornerRadius( keySpec.radius )
                 .shadow( radius: 2 )
                 .overlay(
-                    RichText( text, size: .normal, weight: .bold, defaultColor: keySpec.textColor)
+                    RichText( text, size: .normal, weight: .bold, defColor: Color(keySpec.textColor) )
                 )
         }
         .frame( width: keyW, height: keySpec.height )
@@ -139,7 +139,7 @@ struct SelectSymbolPopup<Content: View>: View {
                         let tagRowList: [[SymbolTag]] = tagList.chunked(into: 4)
                         
                         HStack {
-                            RichText( tg.label, size: .small, weight: .heavy, design: .monospaced, defaultColor: "AccentText" )
+                            RichText( tg.label, size: .small, weight: .heavy, design: .monospaced, defColor: Color("AccentText") )
                             
                             Spacer()
                             
@@ -186,7 +186,7 @@ struct SelectSymbolPopup<Content: View>: View {
                                 }
                                 
                                 HStack {
-                                    RichText( caption, size: .small, weight: .regular, design: .default, defaultColor: "ModText" )
+                                    RichText( caption, size: .small, weight: .regular, design: .default, defColor: Color("ModText") )
                                     Spacer()
                                 }
                             }

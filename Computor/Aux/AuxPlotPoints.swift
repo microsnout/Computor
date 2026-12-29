@@ -53,6 +53,7 @@ struct PlotPointsView: View {
                         // Back to Memory List
                         Image( systemName: Const.Icon.chevronLeft)
                             .padding( [.leading], 10 )
+                            .foregroundColor( Color.black )
                             .onTapGesture {
                                 withAnimation {
                                     model.aux.plotRec = nil
@@ -60,7 +61,7 @@ struct PlotPointsView: View {
                             }
                         
                         Spacer()
-                        RichText( "Vector Plot", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                        RichText( "Vector Plot", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                         Spacer()
 
                         // BUTTON - New memory creation button
@@ -76,7 +77,7 @@ struct PlotPointsView: View {
                 }
                 
                 Spacer()
-                RichText( "Invalid Data", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                RichText( "Invalid Data", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                 Spacer()
             }
         }
@@ -87,6 +88,7 @@ struct PlotPointsView: View {
                         // Back to Memory List
                         Image( systemName: Const.Icon.chevronLeft)
                             .padding( [.leading], 10 )
+                            .foregroundColor( Color.black )
                             .onTapGesture {
                                 withAnimation {
                                     model.aux.plotRec = nil
@@ -94,7 +96,7 @@ struct PlotPointsView: View {
                             }
                         
                         Spacer()
-                        RichText( "Vector Plot", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                        RichText( "Vector Plot", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                         Spacer()
                     }
                 }
@@ -251,6 +253,7 @@ struct PlotMultiPointView: View {
                         // Back to Memory List
                         Image( systemName: Const.Icon.chevronLeft)
                             .padding( [.leading], 10 )
+                            .foregroundColor( Color.black )
                             .onTapGesture {
                                 withAnimation {
                                     model.aux.plotRec = nil
@@ -258,13 +261,13 @@ struct PlotMultiPointView: View {
                             }
                         
                         Spacer()
-                        RichText( "Multi Plot", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                        RichText( "Multi Plot", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                         Spacer()
                     }
                 }
                 
                 Spacer()
-                RichText( "Invalid Data", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                RichText( "Invalid Data", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                 Spacer()
 
                 // BUTTON - New memory creation button
@@ -285,6 +288,7 @@ struct PlotMultiPointView: View {
                         // Back to Memory List
                         Image( systemName: Const.Icon.chevronLeft)
                             .padding( [.leading], 10 )
+                            .foregroundColor( Color.black )
                             .onTapGesture {
                                 withAnimation {
                                     model.aux.plotRec = nil
@@ -292,7 +296,7 @@ struct PlotMultiPointView: View {
                             }
                         
                         Spacer()
-                        RichText( "Multi Plot", size: .small, weight: .bold, defaultColor: "AuxHeaderText" )
+                        RichText( "Multi Plot", size: .small, weight: .bold, defColor: Color("AuxHeaderText") )
                         Spacer()
 
                         // BUTTON - New memory creation button
