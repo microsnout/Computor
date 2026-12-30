@@ -189,15 +189,15 @@ struct ModItemMenu: View {
             Button( action:  { withAnimation { editItem = mfr } } ) {
                 Label( "Edit name and caption", systemImage: Const.Icon.edit )
             }
+            .disabled( mfr.isModZero )
         }
         label: {
             Image( systemName: "ellipsis")
-                .foregroundStyle( Color("AuxHeaderText").opacity(mfr.isModZero ? 0.3 : 1.0))
+                .foregroundStyle( Color("AuxHeaderText") )
                 .padding(.vertical, 14)
                 .padding(.horizontal, 16)
                 .contentShape(Rectangle())
         }
-        .disabled( mfr.isModZero )
         .sheet( item: $editItem ) { mr in
             
             EditModuleSheet( editName: mr.name , editCaption: mr.caption ?? "", submitLabel: "Save" ) { (newName: String, newCaption: String) in
