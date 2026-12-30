@@ -904,7 +904,7 @@ class CalculatorModel: KeyPressHandler {
                     }
                     
                     self.aux.macroTag = obj.auxSettings.auxMacroTag
-                    self.aux.plotTag = obj.auxSettings.auxPlotTag
+                    self.aux.plotId   = obj.auxSettings.auxPlotId
                     self.aux.valueIndex = obj.auxSettings.auxValueIndex
                     
                     resetChanges()
@@ -927,7 +927,7 @@ class CalculatorModel: KeyPressHandler {
                 
                 auxSettings.auxDisplay    = aux.activeView
                 auxSettings.auxMemTag     = aux.memRec?.symTag ?? SymbolTag.Null
-                auxSettings.auxPlotTag   = aux.plotTag
+                auxSettings.auxPlotId     = aux.plotId
                 auxSettings.auxValueIndex = aux.valueIndex
                 
                 docRec.writeModule() { obj in

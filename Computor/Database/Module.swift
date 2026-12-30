@@ -188,42 +188,53 @@ class MacroRec: ItemRec {
 @Observable
 class PlotRec: ItemRec {
     
-    let uuid: UUID = UUID()
+    let uuid: UUID
     
     override var id: String { uuid.uuidString }
     
-    var vsTag: SymbolTag? = nil
+    var yTag: SymbolTag
+    var xTag: SymbolTag
     
-    init( symTag: SymbolTag, vsTag: SymbolTag? = nil, caption: String? = nil) {
-        self.vsTag = vsTag
+    init( symTag: SymbolTag = SymbolTag(.null), yTag: SymbolTag, xTag: SymbolTag, caption: String? = nil) {
+        self.uuid = UUID()
+        self.yTag = yTag
+        self.xTag = xTag
         
         super.init( tag: symTag, caption: caption )
     }
     
+    override func getRichSymText() -> String {
+        "ç{GrayText}ƒ{0.9}\u{1d4e8}-Axis: ç{BlackText}\(self.yTag.getRichText())"
+    }
+
     func getCaption() -> String {
         caption ?? Const.Placeholder.caption
     }
     
     override func getSecondLineText( _ model: CalculatorModel ) -> String {
-        let vsSym = vsTag?.getRichText() ?? ""
+        let vsSym = xTag.getRichText()
         return "ç{GrayText}ƒ{0.9}\u{1d4e7}-Axis: ç{BlackText}\(vsSym)"
     }
 
     private enum CodingKeys: String, CodingKey {
-        case vsTag
+        case uuid, yTag, xTag
     }
     
     required init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
-        self.vsTag = try container.decode(SymbolTag.self, forKey: .vsTag)
+        self.uuid = try container.decode(UUID.self, forKey: .uuid)
+        self.yTag = try container.decode(SymbolTag.self, forKey: .yTag)
+        self.xTag = try container.decode(SymbolTag.self, forKey: .xTag)
         
         try super.init(from: decoder)
     }
     
     override func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode( vsTag, forKey: .vsTag)
+        try container.encode( uuid, forKey: .uuid)
+        try container.encode( yTag, forKey: .yTag)
+        try container.encode( xTag, forKey: .xTag)
         
         try super.encode(to: encoder)
     }
@@ -281,7 +292,7 @@ struct AuxSettingRec: Codable, Equatable {
     var auxDisplay: AuxDispView = .memoryView
     var auxMemTag: SymbolTag    = SymbolTag.Null
     var auxMacroTag: SymbolTag  = SymbolTag.Null
-    var auxPlotTag: SymbolTag   = SymbolTag.Null
+    var auxPlotId: UUID?        = nil
     var auxValueIndex: Int      = 0
 }
 
@@ -552,20 +563,12 @@ extension ModuleRec {
     }
 
     
-    func getLocalPlot( _ tag: SymbolTag ) -> PlotRec? {
+    func getLocalPlot( _ id: UUID ) -> PlotRec? {
         
         /// ** Get Plot **
         
-        if tag == SymbolTag.Divider || tag.isNull {
-            return nil
-        }
-        
-        // A computed memory tag is a macro tag marked as a computed memory
-        assert( tag.isGlobalMemoryTag || tag.isComputedMemoryTag )
-        
         let mf = loadModule()
-        
-        return mf.plotTable.first( where: { $0.symTag == tag } )
+        return mf.plotTable.first( where: { $0.uuid == id } )
     }
     
     

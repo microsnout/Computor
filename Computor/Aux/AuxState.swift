@@ -42,7 +42,7 @@ struct AuxState {
     var macroRec: MacroRec? = nil
 
     // Currently selected plot record
-    var plotTag: SymbolTag = SymbolTag.Null
+    var plotRec: PlotRec? = nil
    
     // State of macro detail view - only significant if macroRec is not nil
     var recState: MacroRecState = .inactive
@@ -81,16 +81,16 @@ extension AuxState {
         }
     }
 
-    var plotRec: PlotRec? {
+    var plotId: UUID? {
         get {
-            macroMod.getLocalPlot(plotTag)
+            plotRec?.uuid
         }
         set {
-            if let pr = newValue {
-                plotTag = pr.symTag
+            if let id = newValue {
+                plotRec = macroMod.getLocalPlot(id)
             }
             else {
-                plotTag = SymbolTag.Null
+                plotRec = nil
             }
         }
     }

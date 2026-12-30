@@ -82,10 +82,11 @@ struct MemoryListView: View {
                             }
 
                         case .plot:
-                            if let plotRec = model.activeModule.getLocalPlot(mr.symTag) {
-                                model.aux.activeView = .plotView
-                                model.aux.plotRec = plotRec
-                            }
+//                            if let plotRec = model.activeModule.getLocalPlot(mr.symTag) {
+//                                model.aux.activeView = .plotView
+//                                model.aux.plotRec = plotRec
+//                            }
+                            break
 
                         case .recall:
                             model.memoryOp( key: .rclMem, tag: item.symTag )
@@ -184,9 +185,10 @@ func memoryListControls( _ item: ItemRec, _ model: CalculatorModel ) -> [ListCon
     
     if let mr = item as? MemoryRec {
         
-        if let _ = model.activeModule.getLocalPlot(mr.symTag) {
-            return [.plot, .recall]
-        }
+        // TODO: fix
+//        if let _ = model.activeModule.getLocalPlot(mr.symTag) {
+//            return [.plot, .recall]
+//        }
     }
     
     return [.recall]

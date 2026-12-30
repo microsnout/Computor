@@ -113,36 +113,34 @@ struct AuxPlotView: View {
             if let pRec = model.aux.plotRec {
                 
                 Group {
-                    if let xTag = pRec.vsTag {
+                    let xTag = pRec.xTag
+                    let yTag = pRec.yTag
+                    
+                    if let xMem = model.getMemory(xTag),
+                       let yMem = model.getMemory(yTag) {
                         
-                        let yTag = pRec.symTag
-                        
-                        if let xMem = model.getMemory(xTag),
-                           let yMem = model.getMemory(yTag) {
-                            
-                            // Two tags provided, plot yTag vs xTag
-                            PlotMultiPointView( tvX: xMem.tv, tvY: yMem.tv )
-                        }
+                        // Two tags provided, plot yTag vs xTag
+                        PlotMultiPointView( tvX: xMem.tv, tvY: yMem.tv )
+                    }
 
-                    }
-                    else {
-                        let xyTag = pRec.symTag
-                        
-                        // Only one tag provided, xyTag contains points
-                        if let xyMem = model.getMemory(xyTag) {
-                            
-                            if xyMem.tv.isSimple {
-                                
-                                // Memory contains a single point or complex value
-                                PlotVectorView( tv: xyMem.tv )
-                            }
-                            else {
-                                // Memory contains an array of points
-                                PlotPointsView( tv: xyMem.tv )
-                            }
-                            
-                        }
-                    }
+//                    else {
+//                        let xyTag = pRec.yTag
+//                        
+//                        // Only one tag provided, xyTag contains points
+//                        if let xyMem = model.getMemory(xyTag) {
+//                            
+//                            if xyMem.tv.isSimple {
+//                                
+//                                // Memory contains a single point or complex value
+//                                PlotVectorView( tv: xyMem.tv )
+//                            }
+//                            else {
+//                                // Memory contains an array of points
+//                                PlotPointsView( tv: xyMem.tv )
+//                            }
+//                            
+//                        }
+//                    }
                 }
                 .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
             }
@@ -153,7 +151,7 @@ struct AuxPlotView: View {
                     .transition(.asymmetric(insertion: .move(edge: .leading), removal: .move(edge: .trailing)))
             }
         }
-        .onChange( of: model.aux.plotTag ) { oldValue, newValue in
+        .onChange( of: model.aux.plotId ) { oldValue, newValue in
             // Force saving of document to persist this value
             model.changed()
         }
@@ -190,7 +188,7 @@ struct PlotListView: View {
                 Spacer()
                 VStack {
                     // Placeholder for empty macro list
-                    Text("Plot Definitionst")
+                    Text("Plot Definitions")
                         .foregroundColor(/*@START_MENU_TOKEN@*/.blue/*@END_MENU_TOKEN@*/)
                 }
                 Spacer()
@@ -285,7 +283,7 @@ struct PlotItemListMenu: View {
                     
                     if yTag != SymbolTag.Null {
                         
-                        let pr = PlotRec( symTag: yTag, vsTag: xTag, caption: caption )
+                        let pr = PlotRec( yTag: yTag, xTag: xTag, caption: caption )
                         model.activeModule.addPlot(pr)
                         
                         model.changed()
@@ -302,7 +300,7 @@ struct PlotItemListMenu: View {
                     
                     if !newCaption.isEmpty {
                         
-                        let pr = PlotRec( symTag: SymbolTag.Divider, caption: newCaption )
+                        let pr = PlotRec( symTag: SymbolTag.Divider, yTag: SymbolTag.Null, xTag: SymbolTag.Null, caption: newCaption )
                         model.activeModule.addPlot(pr)
 
                         model.changed()
@@ -315,7 +313,7 @@ struct PlotItemListMenu: View {
 }
 
 
-typealias PlotSheetContinuationClosure = ( _ tag: SymbolTag, _ xTag: SymbolTag?, _ str: String ) -> Void
+typealias PlotSheetContinuationClosure = ( _ tag: SymbolTag, _ xTag: SymbolTag, _ str: String ) -> Void
 
 
 struct PlotEditSheet: View {
@@ -323,7 +321,7 @@ struct PlotEditSheet: View {
     @Environment(\.dismiss) var dismiss
     
     @State var mTag: SymbolTag = SymbolTag.Null
-    @State var xTag: SymbolTag? = nil
+    @State var xTag: SymbolTag = SymbolTag.Null
     
     @State var caption: String = ""
     
@@ -356,7 +354,7 @@ struct PlotEditSheet: View {
             }
             
             // Memory tag selector
-            SheetCollapsibleView( code: 2, label: "={X-Axis: }\(xTag?.getRichText() ?? "")", drop: $dropCode ) {
+            SheetCollapsibleView( code: 2, label: "={X-Axis: }\(xTag.getRichText() )", drop: $dropCode ) {
                 
                 let tagGroupList: [SymbolTagGroup] = [ SymbolTagGroup( label: "Memories:", itemList: model.state.memoryList) ]
                 
