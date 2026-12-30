@@ -221,7 +221,7 @@ struct PlotListView: View {
                 .confirmationDialog("Confirm Deletion", isPresented: $deleteDialog, presenting: dialogRec) { pr in
                     
                     Button("Delete", role: .destructive) {
-                        model.activeModule.deletePlot( pr.symTag )
+                        model.activeModule.deletePlot( pr.id )
                         dialogRec = nil
                     }
                     
@@ -249,7 +249,7 @@ struct PlotItemListMenu: View {
         if isEditing {
             
             Button( action: { withAnimation { isEditing = false } }) {
-                RichText( "Done", size: .small, weight: .bold )
+                RichText( "Done", size: .small, weight: .bold, defColor: Color.black )
                     .padding( [.trailing], 8 )
             }
         }

@@ -187,6 +187,11 @@ class MacroRec: ItemRec {
 
 @Observable
 class PlotRec: ItemRec {
+    
+    let uuid: UUID = UUID()
+    
+    override var id: String { uuid.uuidString }
+    
     var vsTag: SymbolTag? = nil
     
     init( symTag: SymbolTag, vsTag: SymbolTag? = nil, caption: String? = nil) {
@@ -580,15 +585,15 @@ extension ModuleRec {
     }
 
     
-    func deletePlot( _ pTag: SymbolTag ) {
+    func deletePlot( _ id: String ) {
         
         /// ** Delete Plot **
         ///     Delete a plot from module with given tag
         
-        log("deletePlot \(String(describing: pTag))")
+        log("deletePlot: \(id)")
         
         let mf = loadModule()
-        mf.plotTable.removeAll( where: { $0.symTag == pTag } )
+        mf.plotTable.removeAll( where: { $0.id == id } )
         
         saveModule()
     }

@@ -118,7 +118,7 @@ struct MemoryItemListMenu: View {
         if isEditing {
             
             Button( action: { withAnimation { isEditing = false } }) {
-                RichText( "Done", size: .small, weight: .bold )
+                RichText( "Done", size: .small, weight: .bold, defColor: Color.black )
                     .padding( [.trailing], 8 )
             }
         }
