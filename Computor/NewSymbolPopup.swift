@@ -223,19 +223,7 @@ struct NewSymbolPopup: View, KeyPressHandler {
         // uppercase letters, lowercase letters, greek letters, script letters and digits plus special chars
         
         case upper = 0, lower, greek, script, digit
-        
-        var nextSet: CharSet {
-            switch self {
-            case .upper:    return .lower
-            case .lower:    return .greek
-            case .greek:    return .script
-            case .script:   return .digit
-            case .digit:    return .upper
-            }
-        }
     }
-    
-    let setList: [CharSet] = [.upper, .lower, .greek, .script, .digit]
     
     let padList: [PadSpec] = [psAlpha, psAlphaLower, psGreek, psScript, psDigits]
     
@@ -264,23 +252,22 @@ struct NewSymbolPopup: View, KeyPressHandler {
             KeypadView( padSpec: padList[state.charSet.rawValue], keyPressHandler: self )
                 .padding( [.leading, .trailing, .bottom] )
             
-            HStack {
-                Button( "", systemImage: "arrowshape.left.arrowshape.right" ) {
-                    state.charSet = state.charSet.nextSet
-                }
-                
-                HStack {
-                    ForEach ( setList, id: \.self ) { cs in
-                        Text( setLabels[cs.rawValue] ).foregroundColor(.black)
-                            .if ( cs == state.charSet ) { txt in
-                                // Add border around selected char set
-                                txt.overlay(
-                                    RoundedRectangle( cornerRadius: 5).inset(by: -1).stroke(.blue, lineWidth: 1) )
-                            }
-                    }
-                }
-            }.padding( [.bottom], 12)
-            
+            Picker("", selection: $state.charSet) {
+                Text("ABC")
+                    .tag(CharSet.upper)
+                Text("abc")
+                    .tag(CharSet.lower)
+                Text("\u{03b1}\u{03b2}\u{03b3}")
+                    .tag(CharSet.greek)
+                Text("\u{1D4D0}\u{1D4D1}\u{1D4D2}")
+                    .tag(CharSet.script)
+                Text("123")
+                    .tag(CharSet.digit)
+            }
+            .pickerStyle(.segmented)
+            .padding([.leading, .trailing], 30)
+            .padding([.bottom], 20)
+
             // Symbol Editing Control Buttons
             HStack( spacing: 20 ) {
                 
