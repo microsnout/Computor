@@ -125,6 +125,7 @@ struct SelectSymbolPopup<Content: View>: View {
         
         VStack( spacing: 0) {
             Text( title ).padding( [.top, .bottom], 10 )
+                .foregroundColor( Color.black )
             
             ScrollView( [.vertical] ) {
                 
