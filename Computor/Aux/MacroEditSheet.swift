@@ -35,7 +35,7 @@ struct SheetTextField: View {
             TextField( placeholder, text: $text )
                 .textFieldStyle(.roundedBorder)
                 .padding( [.top], 0)
-                .foregroundColor(.black)
+                .foregroundColor( Color.primary )
         }
     }
 }
