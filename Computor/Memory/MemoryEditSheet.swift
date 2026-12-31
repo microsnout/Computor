@@ -23,7 +23,7 @@ struct MemoryEditSheet: View {
     
     @State private var symName: String = ""
     
-    @State var dropCode: Int = 0
+    @State var dropCode: Int = 1
     
     func selectComputedMacroSym( _ tag: SymbolTag ) {
         

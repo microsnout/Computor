@@ -138,7 +138,7 @@ struct MemorySelectPopup: View, KeyPressHandler {
                         {
                             memorySheet = true
                         }
-                        .foregroundStyle(Color("darkBlue")) 
+                        .foregroundStyle(Color("darkBlue"))
                     }
                     .padding( [.top, .bottom], 10)
                 }
@@ -158,6 +158,9 @@ struct MemorySelectPopup: View, KeyPressHandler {
                     let _ = model.newGlobalMemory( newTag, caption: newtxt.isEmpty ? nil : newtxt )
                     model.changed()
                     model.saveDocument()
+                    
+                    // Select newly created memory to save user a touch
+                    sendKeyEvent(newTag)
                 }
             }
             .presentationDetents([.fraction(0.9)])

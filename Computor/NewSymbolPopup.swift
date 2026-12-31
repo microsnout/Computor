@@ -249,6 +249,11 @@ struct NewSymbolPopup: View, KeyPressHandler {
     }
     
     
+    func update() {
+        scc( state.isAvailable ? state.currentTag : SymbolTag.Null )
+    }
+    
+    
     var body: some View {
         
         let symText = state.getDisplayText()
@@ -280,28 +285,28 @@ struct NewSymbolPopup: View, KeyPressHandler {
             HStack( spacing: 20 ) {
                 
                 // CLEAR
-                Button( action: { state.reset() } )
+                Button( action: { state.reset(); update() } )
                 {
                     Image( systemName: "clear" )
                 }
                 .disabled( state.symN == 0 )
                 
                 // SUBSCRIPT DOWN
-                Button( action: { state.subscriptDown() } )
+                Button( action: { state.subscriptDown(); update() } )
                 {
                     Image( systemName: "arrowshape.down" )
                 }
                 .disabled( state.symN < 2 || state.subPt > 0 )
                 
                 // SUPERSCRIPT UP
-                Button( action: { state.superscriptUp() } )
+                Button( action: { state.superscriptUp(); update() } )
                 {
                     Image( systemName: "arrowshape.up" )
                 }
                 .disabled( state.symN < 2 || state.superPt != 0 )
                 
                 // DELETE LEFT
-                Button( action: { state.deleteLast() } )
+                Button( action: { state.deleteLast(); update() } )
                 {
                     Image( systemName: "delete.left" )
                 }
@@ -318,14 +323,17 @@ struct NewSymbolPopup: View, KeyPressHandler {
             }.padding( [.bottom], 20)
         }
         .frame( maxWidth: .infinity )
-        .accentColor( .black )
+        .accentColor( Color.accentColor )
         .background() {
             
             Color( uiColor: .systemBackground )
                 .cornerRadius(Const.UI.popupRadius)
                 .border(Color("Frame"), width: Const.UI.popupFrameWidth)
-                .padding( [.leading, .trailing], 20 )
-                .padding( [.top, .bottom], 5 )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 10)
+                        .stroke(Color("Frame"), lineWidth: 1))
+                // .padding( [.leading, .trailing], 20 )
+                // .padding( [.top, .bottom], 5 )
         }
         .onAppear() {
             state.model = model
@@ -344,6 +352,8 @@ struct NewSymbolPopup: View, KeyPressHandler {
                 state.superPt = 0
                 state.subPt = 0
             }
+            
+            update()
         }
     }
 }
