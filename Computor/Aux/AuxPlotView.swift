@@ -15,37 +15,26 @@ struct AuxPlotView: View {
         Group {
             if let pRec = model.aux.plotRec {
                 
-                Group {
-                    let xTag = pRec.xTag
-                    let yTag = pRec.yTag
+                if let _ = pRec as? PlotRegPatternRec {
                     
-                    if let xMem = model.getMemory(xTag),
-                       let yMem = model.getMemory(yTag) {
-                        
-                        // Two tags provided, plot yTag vs xTag
-                        PlotMultiPointView( tvX: xMem.tv, tvY: yMem.tv )
-                    }
-
-//                    else {
-//                        let xyTag = pRec.yTag
-//                        
-//                        // Only one tag provided, xyTag contains points
-//                        if let xyMem = model.getMemory(xyTag) {
-//                            
-//                            if xyMem.tv.isSimple {
-//                                
-//                                // Memory contains a single point or complex value
-//                                PlotVectorView( tv: xyMem.tv )
-//                            }
-//                            else {
-//                                // Memory contains an array of points
-//                                PlotPointsView( tv: xyMem.tv )
-//                            }
-//                            
-//                        }
-//                    }
+                    PlotPatternView()
                 }
-                .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
+                else if let pxy = pRec as? PlotXYRec {
+                    
+                    Group {
+                        let xTag = pxy.xTag
+                        let yTag = pxy.yTag
+                        
+                        if let xMem = model.getMemory(xTag),
+                           let yMem = model.getMemory(yTag) {
+                            
+                            // Two tags provided, plot yTag vs xTag
+                            PlotMultiPointView( tvX: xMem.tv, tvY: yMem.tv )
+                        }
+                    }
+                    .transition(.asymmetric(insertion: .move(edge: .trailing), removal: .move(edge: .leading)))
+                }
+                
             }
             else {
                 // No plot selected, display list
@@ -111,6 +100,11 @@ struct PlotListView: View {
                             }
 
                         case .delete:
+                            if let _ = pr as? PlotRegPatternRec {
+                                // Don't allow deletion of the register pattern plot
+                                // TODO: Find a way to disable or remove the trash can icon for this plot
+                                break
+                            }
                             deleteDialog = true
                             dialogRec = pr
 

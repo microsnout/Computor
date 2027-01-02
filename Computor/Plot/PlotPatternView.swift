@@ -24,7 +24,7 @@ struct PlotPattern {
 }
 
 
-struct AuxPlotPatternView : View {
+struct PlotPatternView : View {
     
     @Environment(CalculatorModel.self) private var model
     
@@ -46,7 +46,7 @@ struct AuxPlotPatternView : View {
         
         var plotList = [PlotType]()
         
-        for pat in AuxPlotPatternView.plotPatternTable {
+        for pat in PlotPatternView.plotPatternTable {
             
             if model.state.patternMatch(pat.pattern) {
                 plotList.append(pat.type)

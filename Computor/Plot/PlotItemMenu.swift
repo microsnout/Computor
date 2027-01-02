@@ -57,7 +57,7 @@ struct PlotItemListMenu: View {
                     
                     if yTag != SymbolTag.Null {
                         
-                        let pr = PlotRec( yTag: yTag, xTag: xTag, caption: caption )
+                        let pr = PlotXYRec( yTag: yTag, xTag: xTag, caption: caption )
                         model.activeModule.addPlot(pr)
                         
                         model.changed()
@@ -74,7 +74,7 @@ struct PlotItemListMenu: View {
                     
                     if !newCaption.isEmpty {
                         
-                        let pr = PlotRec( symTag: SymbolTag.Divider, yTag: SymbolTag.Null, xTag: SymbolTag.Null, caption: newCaption )
+                        let pr = PlotXYRec( symTag: SymbolTag.Divider, yTag: SymbolTag.Null, xTag: SymbolTag.Null, caption: newCaption )
                         model.activeModule.addPlot(pr)
                         
                         model.changed()

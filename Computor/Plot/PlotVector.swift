@@ -83,7 +83,7 @@ extension GraphicsContext {
     }
         
         
-    func text( _ str: String, font: Font, color: Color = Color(.black), at pt: CGPoint, in ptCtx: GraphicsContext? = nil  ) {
+    func text( _ str: String, font: Font, color: Color = Color.primary, at pt: CGPoint, in ptCtx: GraphicsContext? = nil  ) {
         
         let textImage = resolve( Text(str).font(font).foregroundColor(color) )
 
